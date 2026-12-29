@@ -18,10 +18,33 @@ if (isDryRun) {
   process.exit(0);
 }
 
-const key = process.env.INDEXNOW_KEY;
+const key = (process.env.INDEXNOW_KEY || '').trim();
 if (!key) {
   console.error('[indexnow] BLOCKED: INDEXNOW_KEY env var not set. Refusing to submit.');
   process.exit(1);
 }
-console.log('[indexnow] Submission intentionally disabled in local engineering mode.');
-process.exit(1);
+
+const keyLocation = `https://jiasuce.com/${key}.txt`;
+const keyCheck = await fetch(keyLocation);
+const keyBody = (await keyCheck.text()).trim();
+if (!keyCheck.ok || keyBody !== key) {
+  console.error(`[indexnow] Key verification file not live yet: ${keyLocation} -> HTTP ${keyCheck.status}`);
+  process.exit(1);
+}
+
+const resp = await fetch('https://api.indexnow.org/indexnow', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json; charset=utf-8' },
+  body: JSON.stringify({
+    host: 'jiasuce.com',
+    key,
+    keyLocation,
+    urlList: urls,
+  }),
+});
+
+const text = await resp.text();
+console.log(`[indexnow] Submitted ${urls.length} URLs -> HTTP ${resp.status} ${resp.statusText}${text ? ` | ${text.slice(0, 200)}` : ''}`);
+if (resp.status !== 200 && resp.status !== 202) {
+  process.exit(1);
+}
