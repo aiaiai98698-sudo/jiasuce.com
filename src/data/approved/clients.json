@@ -1,0 +1,867 @@
+[
+  {
+    "id": "C01",
+    "name": "Clash Verge Rev",
+    "slug": "clash-verge-rev",
+    "url": "/clients/clash-verge-rev/",
+    "isFlagship": true,
+    "platforms": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "cores": [
+      "Mihomo"
+    ],
+    "formats": [
+      "Clash YAML",
+      "Mihomo"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/clash-verge-rev/clash-verge-rev",
+    "primaryQuestion": "Clash Verge RevWindows 安装包怎么选？  相关检索：Clash Verge Rev x64 和 ARM64",
+    "titleDraft": "Clash Verge RevWindows 安装包怎么选？x64 和 ARM64核对指南",
+    "h1Draft": "Clash Verge RevWindows 安装包怎么选？",
+    "descriptionDraft": "针对“安装后界面能开但内核没启动”这一排查场景，说明怎样核对x64 和 ARM64，提供系统信息与安装包名称逐段对照表及适用边界。",
+    "aeoAnswer": "先核对系统架构，再对照发行资产；文件后缀相同也可能面向不同处理器。",
+    "originalDeliverable": "系统信息与安装包名称逐段对照表。取证：安装文档、发行资产、内核状态。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "Clash Verge Rev 安装后界面能开但内核没启动 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "Clash Verge Rev 和 Clash Party 怎么选 → P01-08。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "clash-verge-rev → Mihomo、Clash YAML、系统代理与TUN → 证据记录。内链候选：/clients/clash-party/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C02",
+    "name": "v2rayN",
+    "slug": "v2rayn",
+    "url": "/clients/v2rayn/",
+    "isFlagship": true,
+    "platforms": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "cores": [
+      "Xray",
+      "sing-box",
+      "Mihomo"
+    ],
+    "formats": [
+      "V2Ray/Base64",
+      "sing-box JSON",
+      "Clash YAML"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/2dust/v2rayN",
+    "primaryQuestion": "v2rayN多核心版本有什么区别？  相关检索：v2rayN 桌面版与核心程序",
+    "titleDraft": "v2rayN多核心版本有什么区别？桌面版与核心程序核对指南",
+    "h1Draft": "v2rayN多核心版本有什么区别？",
+    "descriptionDraft": "针对“更新后提示找不到核心”这一排查场景，说明怎样核对桌面版与核心程序，提供发布包与运行依赖清单及适用边界。",
+    "aeoAnswer": "将界面版本、随附组件和实际调用的核心分别记录，不能由压缩包大小推断功能。",
+    "originalDeliverable": "发布包与运行依赖清单。取证：对应发行说明与依赖记录。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "v2rayN 更新后提示找不到核心 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "v2rayN 和 v2rayNG 怎么选 → P02-09。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "v2rayn → 多核心、节点管理与配置格式 → 证据记录。内链候选：/clients/v2rayng/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C03",
+    "name": "FlClash",
+    "slug": "flclash",
+    "url": "/clients/flclash/",
+    "isFlagship": true,
+    "platforms": [
+      "windows",
+      "macos",
+      "android",
+      "linux"
+    ],
+    "cores": [
+      "Mihomo"
+    ],
+    "formats": [
+      "Clash YAML",
+      "Mihomo"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/chen08209/FlClash",
+    "primaryQuestion": "FlClash手机和电脑配置能通用吗？  相关检索：FlClash 跨端配置迁移",
+    "titleDraft": "FlClash手机和电脑配置能通用吗？跨端配置迁移核对指南",
+    "h1Draft": "FlClash手机和电脑配置能通用吗？",
+    "descriptionDraft": "针对“桌面能读手机提示格式错误”这一排查场景，说明怎样核对跨端配置迁移，提供同一份脱敏配置的跨端差异表及适用边界。",
+    "aeoAnswer": "先对照格式、路径和平台专属项，分开验证能读取与能运行。",
+    "originalDeliverable": "同一份脱敏配置的跨端差异表。取证：双端版本和解析结果。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "FlClash 桌面能读手机提示格式错误 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "FlClash 和 Clash Mi 怎么选 → P03-07。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "flclash → 跨平台规则管理与Clash配置 → 证据记录。内链候选：/clients/clash-mi/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C04",
+    "name": "Clash Nyanpasu",
+    "slug": "clash-nyanpasu",
+    "url": "/clients/clash-nyanpasu/",
+    "isFlagship": false,
+    "platforms": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "cores": [
+      "Mihomo",
+      "Clash"
+    ],
+    "formats": [
+      "Clash YAML"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/libnyanpasu/clash-nyanpasu",
+    "primaryQuestion": "Clash Nyanpasu更新前要备份什么？  相关检索：Clash Nyanpasu 桌面配置增强",
+    "titleDraft": "Clash Nyanpasu更新前要备份什么？桌面配置增强核对指南",
+    "h1Draft": "Clash Nyanpasu更新前要备份什么？",
+    "descriptionDraft": "针对“升级后本地设置不见了”这一排查场景，说明怎样核对桌面配置增强，提供原始配置、增强项与回退点清单及适用边界。",
+    "aeoAnswer": "分别保存原始配置和本地增强内容，升级前确认哪些设置由新版本继承。",
+    "originalDeliverable": "原始配置、增强项与回退点清单。取证：迁移说明与前后配置差异。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "Clash Nyanpasu 升级后本地设置不见了 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "Clash Nyanpasu 和 Clash Verge Rev 怎么选 → P01-04。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "clash-nyanpasu → 桌面配置增强、内核与迁移 → 证据记录。内链候选：/clients/clash-verge-rev/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C05",
+    "name": "Hiddify",
+    "slug": "hiddify",
+    "url": "/clients/hiddify/",
+    "isFlagship": true,
+    "platforms": [
+      "windows",
+      "macos",
+      "android",
+      "ios",
+      "linux"
+    ],
+    "cores": [
+      "sing-box"
+    ],
+    "formats": [
+      "sing-box JSON",
+      "Clash YAML",
+      "V2Ray/Base64"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/hiddify/hiddify-app",
+    "primaryQuestion": "Hiddify导入成功为什么没有可用项？  相关检索：Hiddify 导入格式识别",
+    "titleDraft": "Hiddify导入成功为什么没有可用项？导入格式识别核对指南",
+    "h1Draft": "Hiddify导入成功为什么没有可用项？",
+    "descriptionDraft": "针对“扫码能识别但列表为空”这一排查场景，说明怎样核对导入格式识别，提供输入类型与解析结果对照及适用边界。",
+    "aeoAnswer": "收到内容、解析成功和生成有效条目分别核对，不能把无条目直接判为服务停运。",
+    "originalDeliverable": "输入类型与解析结果对照。取证：导入说明及脱敏输入类型。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "Hiddify 扫码能识别但列表为空 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "Hiddify 和 Karing 怎么选 → P05-06。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "hiddify → 跨平台多协议及配置导入 → 证据记录。内链候选：/clients/karing/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C06",
+    "name": "Karing",
+    "slug": "karing",
+    "url": "/clients/karing/",
+    "isFlagship": true,
+    "platforms": [
+      "windows",
+      "macos",
+      "android",
+      "ios"
+    ],
+    "cores": [
+      "sing-box"
+    ],
+    "formats": [
+      "sing-box JSON",
+      "Clash YAML",
+      "V2Ray/Base64"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/KaringX/karing",
+    "primaryQuestion": "Karing多个订阅怎么区分？  相关检索：Karing 同名配置管理",
+    "titleDraft": "Karing多个订阅怎么区分？同名配置管理核对指南",
+    "h1Draft": "Karing多个订阅怎么区分？",
+    "descriptionDraft": "针对“更新后显示旧配置”这一排查场景，说明怎样核对同名配置管理，提供来源与当前配置对应表及适用边界。",
+    "aeoAnswer": "核对来源标识、更新时间和当前启用项，不依赖同名标签识别来源。",
+    "originalDeliverable": "来源与当前配置对应表。取证：版本说明与来源标识。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "Karing 更新后显示旧配置 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "Karing 和 Hiddify 怎么选 → P05-06。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "karing → 多订阅、路由规则与sing-box生态 → 证据记录。内链候选：/clients/hiddify/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C07",
+    "name": "Clash Mi",
+    "slug": "clash-mi",
+    "url": "/clients/clash-mi/",
+    "isFlagship": true,
+    "platforms": [
+      "android",
+      "ios",
+      "windows",
+      "macos"
+    ],
+    "cores": [
+      "Mihomo"
+    ],
+    "formats": [
+      "Clash YAML",
+      "Mihomo"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/KaringX/clashmi",
+    "primaryQuestion": "Clash Mi能直接使用 Clash 配置吗？  相关检索：Clash Mi YAML 字段兼容",
+    "titleDraft": "Clash Mi能直接使用 Clash 配置吗？YAML 字段兼容核对指南",
+    "h1Draft": "Clash Mi能直接使用 Clash 配置吗？",
+    "descriptionDraft": "针对“可以读取但缺少部分策略组”这一排查场景，说明怎样核对YAML 字段兼容，提供字段、版本与支持条件清单及适用边界。",
+    "aeoAnswer": "同为 YAML 只说明表示格式相同，仍要逐项核对客户端和内核能否读取。",
+    "originalDeliverable": "字段、版本与支持条件清单。取证：格式规范及字段验证。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "Clash Mi 可以读取但缺少部分策略组 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "Clash Mi 和 FlClash 怎么选 → P03-07。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "clash-mi → 跨平台Mihomo与YAML配置 → 证据记录。内链候选：/clients/flclash/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C08",
+    "name": "Clash Party",
+    "slug": "clash-party",
+    "url": "/clients/clash-party/",
+    "isFlagship": false,
+    "platforms": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "cores": [
+      "Mihomo"
+    ],
+    "formats": [
+      "Clash YAML",
+      "Mihomo"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/mihomo-party-org/clash-party",
+    "primaryQuestion": "Clash Party旧版改名后如何迁移？  相关检索：Clash Party 旧项目名与新仓库",
+    "titleDraft": "Clash Party旧版改名后如何迁移？旧项目名与新仓库核对指南",
+    "h1Draft": "Clash Party旧版改名后如何迁移？",
+    "descriptionDraft": "针对“升级后覆写没有生效”这一排查场景，说明怎样核对旧项目名与新仓库，提供旧名称到当前入口的时间线及适用边界。",
+    "aeoAnswer": "先查维护者发布的迁移声明，再对照旧版配置目录与新版本的导入范围。",
+    "originalDeliverable": "旧名称到当前入口的时间线。取证：项目公告及迁移记录。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "Clash Party 升级后覆写没有生效 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "Clash Party 和 Clash Nyanpasu 怎么选 → P04-08。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "clash-party → 项目更名、配置迁移及覆写 → 证据记录。内链候选：/clients/clash-nyanpasu/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C09",
+    "name": "v2rayNG",
+    "slug": "v2rayng",
+    "url": "/clients/v2rayng/",
+    "isFlagship": true,
+    "platforms": [
+      "android"
+    ],
+    "cores": [
+      "Xray"
+    ],
+    "formats": [
+      "V2Ray/Base64"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/2dust/v2rayNG",
+    "primaryQuestion": "v2rayNG安卓 APK 版本怎么选？  相关检索：v2rayNG CPU ABI 和应用包名",
+    "titleDraft": "v2rayNG安卓 APK 版本怎么选？CPU ABI 和应用包名核对指南",
+    "h1Draft": "v2rayNG安卓 APK 版本怎么选？",
+    "descriptionDraft": "针对“安装提示与现有应用冲突”这一排查场景，说明怎样核对CPU ABI 和应用包名，提供发行资产与设备架构核对表及适用边界。",
+    "aeoAnswer": "优先核对来源、包名、系统要求和处理器 ABI，未知来源的同名包不可作替代。",
+    "originalDeliverable": "发行资产与设备架构核对表。取证：发行者、包名和签名记录。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "v2rayNG 安装提示与现有应用冲突 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "v2rayNG 和 v2rayN 怎么选 → P02-09。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "v2rayng → Android节点管理、Xray与v2fly → 证据记录。内链候选：/clients/v2rayn/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C10",
+    "name": "Clash Meta for Android",
+    "slug": "clash-meta-for-android",
+    "url": "/clients/clash-meta-for-android/",
+    "isFlagship": false,
+    "platforms": [
+      "android"
+    ],
+    "cores": [
+      "Mihomo"
+    ],
+    "formats": [
+      "Clash YAML",
+      "Mihomo"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/MetaCubeX/ClashMetaForAndroid",
+    "primaryQuestion": "Clash Meta for Android安卓 VPN 权限怎么检查？  相关检索：Clash Meta for Android 后台运行与连接状态",
+    "titleDraft": "Clash Meta for Android安卓 VPN 权限怎么检查？后台运行与连接状态核对指南",
+    "h1Draft": "Clash Meta for Android安卓 VPN 权限怎么检查？",
+    "descriptionDraft": "针对“锁屏后连接中断”这一排查场景，说明怎样核对后台运行与连接状态，提供授权、前台和锁屏状态对照及适用边界。",
+    "aeoAnswer": "分开核对系统授权、其他网络应用占用和后台限制，先记录中断发生在哪一步。",
+    "originalDeliverable": "授权、前台和锁屏状态对照。取证：系统版本及复现条件。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "Clash Meta for Android 锁屏后连接中断 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "Clash Meta for Android 和 FlClash 怎么选 → P03-10。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "clash-meta-for-android → Android规则配置、VPN权限及订阅 → 证据记录。内链候选：/clients/flclash/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C11",
+    "name": "NekoBox for Android",
+    "slug": "nekobox-android",
+    "url": "/clients/nekobox-android/",
+    "isFlagship": false,
+    "platforms": [
+      "android"
+    ],
+    "cores": [
+      "sing-box"
+    ],
+    "formats": [
+      "V2Ray/Base64",
+      "sing-box JSON"
+    ],
+    "maintenanceStatus": "verify_required",
+    "officialRepo": "https://github.com/MatsuriDayo/NekoBoxForAndroid",
+    "primaryQuestion": "NekoBox for Android还在维护吗？  相关检索：NekoBox for Android 归档状态和替代选择",
+    "titleDraft": "NekoBox for Android还在维护吗？归档状态和替代选择核对指南",
+    "h1Draft": "NekoBox for Android还在维护吗？",
+    "descriptionDraft": "针对“旧版找不到更新入口”这一排查场景，说明怎样核对归档状态和替代选择，提供维护状态时间线与迁移风险清单及适用边界。",
+    "aeoAnswer": "以原仓库归档提示、公告和最后发布记录分项回答，历史版本可下载不能证明仍维护。",
+    "originalDeliverable": "维护状态时间线与迁移风险清单。取证：仓库状态、公告与核验日期。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "NekoBox for Android 旧版找不到更新入口 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "NekoBox for Android 和 v2rayNG 怎么选 → P09-11。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "nekobox-android → 历史客户端、维护归档及迁移 → 证据记录。内链候选：/clients/v2rayng/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C12",
+    "name": "sing-box for Android",
+    "slug": "sing-box-android",
+    "url": "/clients/sing-box-android/",
+    "isFlagship": false,
+    "platforms": [
+      "android"
+    ],
+    "cores": [
+      "sing-box"
+    ],
+    "formats": [
+      "sing-box JSON"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/SagerNet/sing-box",
+    "primaryQuestion": "sing-box for Android与命令行版有什么区别？  相关检索：sing-box for Android SFA 配置格式",
+    "titleDraft": "sing-box for Android与命令行版有什么区别？SFA 配置格式核对指南",
+    "h1Draft": "sing-box for Android与命令行版有什么区别？",
+    "descriptionDraft": "针对“旧配置升级后校验失败”这一排查场景，说明怎样核对SFA 配置格式，提供界面与核心能力边界表及适用边界。",
+    "aeoAnswer": "先区分图形管理界面和核心版本，再核对配置字段及系统权限。",
+    "originalDeliverable": "界面与核心能力边界表。取证：图形客户端说明和核心变更。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "sing-box for Android 旧配置升级后校验失败 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "sing-box for Android 和 sing-box for iOS 怎么选 → P12-17。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "sing-box-android → 官方图形客户端与原生配置 → 证据记录。内链候选：/clients/sing-box-ios/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C13",
+    "name": "Shadowrocket",
+    "slug": "shadowrocket",
+    "url": "/clients/shadowrocket/",
+    "isFlagship": true,
+    "platforms": [
+      "ios"
+    ],
+    "cores": [
+      "Shadowrocket"
+    ],
+    "formats": [
+      "V2Ray/Base64",
+      "Clash YAML",
+      "Surge-like"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": null,
+    "primaryQuestion": "Shadowrocket购买后还需要订阅吗？  相关检索：Shadowrocket 小火箭收费和服务费",
+    "titleDraft": "Shadowrocket购买后还需要订阅吗？小火箭收费和服务费核对指南",
+    "h1Draft": "Shadowrocket购买后还需要订阅吗？",
+    "descriptionDraft": "针对“已购买却看不到服务配置”这一排查场景，说明怎样核对小火箭收费和服务费，提供商店项目与服务账单拆分及适用边界。",
+    "aeoAnswer": "应用购买与网络服务分别核对。应用价格本身无法证明包含外部服务权益。",
+    "originalDeliverable": "商店项目与服务账单拆分。取证：商店地区、项目和服务条款。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "Shadowrocket 已购买却看不到服务配置 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "Shadowrocket 和 Stash 怎么选 → P13-14。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "shadowrocket → Apple设备规则代理、订阅及购买条件 → 证据记录。内链候选：/clients/stash/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C14",
+    "name": "Stash",
+    "slug": "stash",
+    "url": "/clients/stash/",
+    "isFlagship": true,
+    "platforms": [
+      "ios",
+      "macos"
+    ],
+    "cores": [
+      "Stash/Clash"
+    ],
+    "formats": [
+      "Clash YAML"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": null,
+    "primaryQuestion": "Stash覆写与原始配置有什么区别？  相关检索：Stash 策略组与本地修改",
+    "titleDraft": "Stash覆写与原始配置有什么区别？策略组与本地修改核对指南",
+    "h1Draft": "Stash覆写与原始配置有什么区别？",
+    "descriptionDraft": "针对“更新后自定义策略消失”这一排查场景，说明怎样核对策略组与本地修改，提供刷新前后设置对照表及适用边界。",
+    "aeoAnswer": "将订阅原文和本地更改分开检查，核实刷新时是否保留该版本的本地设置。",
+    "originalDeliverable": "刷新前后设置对照表。取证：覆写文档和刷新前后记录。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "Stash 更新后自定义策略消失 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "Stash 和 Shadowrocket 怎么选 → P13-14。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "stash → Clash风格规则、策略组与覆写 → 证据记录。内链候选：/clients/shadowrocket/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C15",
+    "name": "Quantumult X",
+    "slug": "quantumult-x",
+    "url": "/clients/quantumult-x/",
+    "isFlagship": false,
+    "platforms": [
+      "ios"
+    ],
+    "cores": [
+      "Quantumult X"
+    ],
+    "formats": [
+      "QX",
+      "V2Ray/Base64"
+    ],
+    "maintenanceStatus": "verify_required",
+    "officialRepo": null,
+    "primaryQuestion": "Quantumult X如何核对规则资源版本？  相关检索：Quantumult X 圈X资源更新时间",
+    "titleDraft": "Quantumult X如何核对规则资源版本？圈X资源更新时间核对指南",
+    "h1Draft": "Quantumult X如何核对规则资源版本？",
+    "descriptionDraft": "针对“资源已更新但结果没变”这一排查场景，说明怎样核对圈X资源更新时间，提供规则来源与更新时间台账及适用边界。",
+    "aeoAnswer": "分别记录应用、远程资源与本地副本的更新时间，不能仅凭应用版本推断规则已更新。",
+    "originalDeliverable": "规则来源与更新时间台账。取证：资源说明及状态记录。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "Quantumult X 资源已更新但结果没变 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "Quantumult X 和 Surge 5 怎么选 → P15-16。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "quantumult-x → 规则、请求重写、脚本与DNS → 证据记录。内链候选：/clients/surge-ios/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C16",
+    "name": "Surge 5",
+    "slug": "surge-ios",
+    "url": "/clients/surge-ios/",
+    "isFlagship": false,
+    "platforms": [
+      "ios"
+    ],
+    "cores": [
+      "Surge"
+    ],
+    "formats": [
+      "Surge"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": null,
+    "primaryQuestion": "Surge 5和 Mac 版授权通用吗？  相关检索：Surge 5 移动端授权范围",
+    "titleDraft": "Surge 5和 Mac 版授权通用吗？移动端授权范围核对指南",
+    "h1Draft": "Surge 5和 Mac 版授权通用吗？",
+    "descriptionDraft": "针对“桌面权益未在手机显示”这一排查场景，说明怎样核对移动端授权范围，提供版本、设备与购买权益对照表及适用边界。",
+    "aeoAnswer": "分别核对移动和桌面产品的购买条款。设备间能联动不代表共享许可证。",
+    "originalDeliverable": "版本、设备与购买权益对照表。取证：官方授权说明与购买地区。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "Surge 5 桌面权益未在手机显示 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "Surge 5 和 Surge Mac 怎么选 → P16-21。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "surge-ios → 移动端网络诊断、规则与授权 → 证据记录。内链候选：/clients/surge-mac/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C17",
+    "name": "sing-box for iOS",
+    "slug": "sing-box-ios",
+    "url": "/clients/sing-box-ios/",
+    "isFlagship": false,
+    "platforms": [
+      "ios"
+    ],
+    "cores": [
+      "sing-box"
+    ],
+    "formats": [
+      "sing-box JSON"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/SagerNet/sing-box",
+    "primaryQuestion": "sing-box for iOS在哪里查看官方分发渠道？  相关检索：sing-box for iOS SFI 商店身份",
+    "titleDraft": "sing-box for iOS在哪里查看官方分发渠道？SFI 商店身份核对指南",
+    "h1Draft": "sing-box for iOS在哪里查看官方分发渠道？",
+    "descriptionDraft": "针对“商店搜索不到对应条目”这一排查场景，说明怎样核对SFI 商店身份，提供地区、分发入口与核验时间表及适用边界。",
+    "aeoAnswer": "由项目目录定位对应平台，再核对开发者和商店地区。某地区未显示不能推断全球下架。",
+    "originalDeliverable": "地区、分发入口与核验时间表。取证：项目目录和地区商店页。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "sing-box for iOS 商店搜索不到对应条目 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "sing-box for iOS 和 sing-box for Android 怎么选 → P12-17。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "sing-box-ios → Apple官方客户端、配置及分发状态 → 证据记录。内链候选：/clients/sing-box-android/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C18",
+    "name": "Streisand",
+    "slug": "streisand",
+    "url": "/clients/streisand/",
+    "isFlagship": false,
+    "platforms": [
+      "ios"
+    ],
+    "cores": [
+      "Xray",
+      "sing-box"
+    ],
+    "formats": [
+      "V2Ray/Base64",
+      "Clash YAML"
+    ],
+    "maintenanceStatus": "verify_required",
+    "officialRepo": null,
+    "primaryQuestion": "Streisand支持哪些配置类型？  相关检索：Streisand Apple 端格式识别",
+    "titleDraft": "Streisand支持哪些配置类型？Apple 端格式识别核对指南",
+    "h1Draft": "Streisand支持哪些配置类型？",
+    "descriptionDraft": "针对“单个条目能读整份配置失败”这一排查场景，说明怎样核对Apple 端格式识别，提供输入方式与适用版本表及适用边界。",
+    "aeoAnswer": "分别确认手动条目、整份配置和订阅来源，某种协议可用不能证明所有输入都能解析。",
+    "originalDeliverable": "输入方式与适用版本表。取证：应用说明和输入样本。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "Streisand 单个条目能读整份配置失败 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "Streisand 和 Potatso 怎么选 → P18-19。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "streisand → 多协议节点及Apple端版本条件 → 证据记录。内链候选：/clients/potatso/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C19",
+    "name": "Potatso",
+    "slug": "potatso",
+    "url": "/clients/potatso/",
+    "isFlagship": false,
+    "platforms": [
+      "ios"
+    ],
+    "cores": [
+      "Potatso"
+    ],
+    "formats": [
+      "V2Ray/Base64"
+    ],
+    "maintenanceStatus": "verify_required",
+    "officialRepo": null,
+    "primaryQuestion": "Potatso旧教程现在还适用吗？  相关检索：Potatso 版本差异和内购",
+    "titleDraft": "Potatso旧教程现在还适用吗？版本差异和内购核对指南",
+    "h1Draft": "Potatso旧教程现在还适用吗？",
+    "descriptionDraft": "针对“找不到旧教程中的入口”这一排查场景，说明怎样核对版本差异和内购，提供历史教程与现行菜单差异表及适用边界。",
+    "aeoAnswer": "对照旧教程日期、当前产品身份和版本记录，收费项目及界面变化要单独说明。",
+    "originalDeliverable": "历史教程与现行菜单差异表。取证：商店说明和版本历史。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "Potatso 找不到旧教程中的入口 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "Potatso 和 Streisand 怎么选 → P18-19。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "potatso → 协议兼容、产品变化及软件付费 → 证据记录。内链候选：/clients/streisand/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C20",
+    "name": "OneClick",
+    "slug": "oneclick",
+    "url": "/clients/oneclick/",
+    "isFlagship": false,
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "cores": [
+      "Xray"
+    ],
+    "formats": [
+      "V2Ray/Base64"
+    ],
+    "maintenanceStatus": "verify_required",
+    "officialRepo": null,
+    "primaryQuestion": "OneClick如何区分同名应用？  相关检索：OneClick 开发者和产品 ID",
+    "titleDraft": "OneClick如何区分同名应用？开发者和产品 ID核对指南",
+    "h1Draft": "OneClick如何区分同名应用？",
+    "descriptionDraft": "针对“搜索结果出现多个相同名称”这一排查场景，说明怎样核对开发者和产品 ID，提供同名结果消歧清单及适用边界。",
+    "aeoAnswer": "先核对产品标识和开发者，再核对图标、平台和地区。同名不能认定为同一软件。",
+    "originalDeliverable": "同名结果消歧清单。取证：商店项目 ID 与开发者。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "OneClick 搜索结果出现多个相同名称 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "OneClick 和 Shadowrocket 怎么选 → P13-20。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "oneclick → 轻量客户端与软件身份辨别 → 证据记录。内链候选：/clients/shadowrocket/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C21",
+    "name": "Surge Mac",
+    "slug": "surge-mac",
+    "url": "/clients/surge-mac/",
+    "isFlagship": false,
+    "platforms": [
+      "macos"
+    ],
+    "cores": [
+      "Surge"
+    ],
+    "formats": [
+      "Surge"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": null,
+    "primaryQuestion": "Surge Mac更新服务到期后还能用吗？  相关检索：Surge Mac 许可期限与更新资格",
+    "titleDraft": "Surge Mac更新服务到期后还能用吗？许可期限与更新资格核对指南",
+    "h1Draft": "Surge Mac更新服务到期后还能用吗？",
+    "descriptionDraft": "针对“旧版本能用新版本提示授权”这一排查场景，说明怎样核对许可期限与更新资格，提供版本发布时间和授权截止线及适用边界。",
+    "aeoAnswer": "把已授权版本的使用权和后续版本更新资格分列，按购买时条款与当前版本核对。",
+    "originalDeliverable": "版本发布时间和授权截止线。取证：许可 FAQ 与更新政策。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "Surge Mac 旧版本能用新版本提示授权 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "Surge Mac 和 Surge 5 怎么选 → P16-21。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "surge-mac → 桌面网络调试、授权及版本迁移 → 证据记录。内链候选：/clients/surge-ios/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C22",
+    "name": "sing-box for macOS",
+    "slug": "sing-box-macos",
+    "url": "/clients/sing-box-macos/",
+    "isFlagship": false,
+    "platforms": [
+      "macos"
+    ],
+    "cores": [
+      "sing-box"
+    ],
+    "formats": [
+      "sing-box JSON"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/SagerNet/sing-box",
+    "primaryQuestion": "sing-box for macOS安装包和命令行工具怎么区分？  相关检索：sing-box for macOS macOS 图形版与核心",
+    "titleDraft": "sing-box for macOS安装包和命令行工具怎么区分？macOS 图形版与核心核对指南",
+    "h1Draft": "sing-box for macOS安装包和命令行工具怎么区分？",
+    "descriptionDraft": "针对“安装后没有图形入口”这一排查场景，说明怎样核对macOS 图形版与核心，提供安装来源与应用类型对照及适用边界。",
+    "aeoAnswer": "按发布渠道、目标架构和应用类型核对，不将命令行程序当作图形应用。",
+    "originalDeliverable": "安装来源与应用类型对照。取证：发行说明与系统架构。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "sing-box for macOS 安装后没有图形入口 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "sing-box for macOS 和 sing-box for Desktop 怎么选 → P22-24。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "sing-box-macos → Apple原生配置与独立安装包 → 证据记录。内链候选：/clients/sing-box-desktop/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C23",
+    "name": "v2rayA",
+    "slug": "v2raya",
+    "url": "/clients/v2raya/",
+    "isFlagship": false,
+    "platforms": [
+      "linux",
+      "windows",
+      "macos"
+    ],
+    "cores": [
+      "Xray",
+      "v2ray-core"
+    ],
+    "formats": [
+      "V2Ray/Base64",
+      "Clash YAML"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/v2rayA/v2rayA",
+    "primaryQuestion": "v2rayA管理页面和后台服务有什么区别？  相关检索：v2rayA Linux 服务状态",
+    "titleDraft": "v2rayA管理页面和后台服务有什么区别？Linux 服务状态核对指南",
+    "h1Draft": "v2rayA管理页面和后台服务有什么区别？",
+    "descriptionDraft": "针对“管理界面正常但服务未启动”这一排查场景，说明怎样核对Linux 服务状态，提供界面、服务与核心状态表及适用边界。",
+    "aeoAnswer": "管理界面能打开只说明界面可访问，另查后台状态、版本和本地错误记录。",
+    "originalDeliverable": "界面、服务与核心状态表。取证：项目文档和脱敏本地状态。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "v2rayA 管理界面正常但服务未启动 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "v2rayA 和 v2rayN 怎么选 → P02-23。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "v2raya → Web管理、Linux主机及透明代理 → 证据记录。内链候选：/clients/v2rayn/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C24",
+    "name": "sing-box for Desktop",
+    "slug": "sing-box-desktop",
+    "url": "/clients/sing-box-desktop/",
+    "isFlagship": false,
+    "platforms": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "cores": [
+      "sing-box"
+    ],
+    "formats": [
+      "sing-box JSON"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/SagerNet/sing-box",
+    "primaryQuestion": "sing-box for Desktop与核心包如何辨别？  相关检索：sing-box for Desktop 桌面版发行平台",
+    "titleDraft": "sing-box for Desktop与核心包如何辨别？桌面版发行平台核对指南",
+    "h1Draft": "sing-box for Desktop与核心包如何辨别？",
+    "descriptionDraft": "针对“下载后只看到源码文件”这一排查场景，说明怎样核对桌面版发行平台，提供发布资产命名速查表及适用边界。",
+    "aeoAnswer": "以项目列出的目标平台和发行资产为依据，源码包、核心包和桌面安装包分开识别。",
+    "originalDeliverable": "发布资产命名速查表。取证：官方目录和发行资产清单。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "sing-box for Desktop 下载后只看到源码文件 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "sing-box for Desktop 和 sing-box for macOS 怎么选 → P22-24。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "sing-box-desktop → 官方桌面客户端与核心程序区分 → 证据记录。内链候选：/clients/sing-box-macos/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C25",
+    "name": "OpenClash",
+    "slug": "openclash",
+    "url": "/clients/openclash/",
+    "isFlagship": true,
+    "platforms": [
+      "router"
+    ],
+    "cores": [
+      "Mihomo"
+    ],
+    "formats": [
+      "Clash YAML",
+      "Mihomo"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/vernesong/OpenClash",
+    "primaryQuestion": "OpenClash安装前要检查哪些依赖？  相关检索：OpenClash 固件架构与存储",
+    "titleDraft": "OpenClash安装前要检查哪些依赖？固件架构与存储核对指南",
+    "h1Draft": "OpenClash安装前要检查哪些依赖？",
+    "descriptionDraft": "针对“安装提示缺少依赖”这一排查场景，说明怎样核对固件架构与存储，提供固件与依赖预检清单及适用边界。",
+    "aeoAnswer": "先记录固件、包管理器、架构、空间和必要依赖，确认可恢复再考虑变更。",
+    "originalDeliverable": "固件与依赖预检清单。取证：项目依赖清单和固件信息。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "OpenClash 安装提示缺少依赖 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "OpenClash 和 Nikki 怎么选 → P25-27。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "openclash → 路由器规则代理与依赖核查 → 证据记录。内链候选：/clients/nikki/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C26",
+    "name": "PassWall2",
+    "slug": "passwall2",
+    "url": "/clients/passwall2/",
+    "isFlagship": false,
+    "platforms": [
+      "router"
+    ],
+    "cores": [
+      "Xray",
+      "sing-box"
+    ],
+    "formats": [
+      "V2Ray/Base64",
+      "sing-box JSON"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/Openwrt-Passwall/openwrt-passwall2",
+    "primaryQuestion": "PassWall2插件和核心需要分别更新吗？  相关检索：PassWall2 LuCI 与核心版本",
+    "titleDraft": "PassWall2插件和核心需要分别更新吗？LuCI 与核心版本核对指南",
+    "h1Draft": "PassWall2插件和核心需要分别更新吗？",
+    "descriptionDraft": "针对“界面已更新但核心仍是旧版”这一排查场景，说明怎样核对LuCI 与核心版本，提供多组件版本关系表及适用边界。",
+    "aeoAnswer": "界面、插件包和后端核心分别登记，按版本说明核对支持组合。",
+    "originalDeliverable": "多组件版本关系表。取证：软件包依赖和发行说明。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "PassWall2 界面已更新但核心仍是旧版 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "PassWall2 和 OpenClash 怎么选 → P25-26。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "passwall2 → LuCI、多核心及访问控制 → 证据记录。内链候选：/clients/openclash/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C27",
+    "name": "Nikki",
+    "slug": "nikki",
+    "url": "/clients/nikki/",
+    "isFlagship": false,
+    "platforms": [
+      "router"
+    ],
+    "cores": [
+      "Mihomo"
+    ],
+    "formats": [
+      "Clash YAML",
+      "Mihomo"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/nikkinikki-org/OpenWrt-nikki",
+    "primaryQuestion": "Nikki哪些固件符合要求？  相关检索：Nikki OpenWrt 版本与防火墙依赖",
+    "titleDraft": "Nikki哪些固件符合要求？OpenWrt 版本与防火墙依赖核对指南",
+    "h1Draft": "Nikki哪些固件符合要求？",
+    "descriptionDraft": "针对“系统版本满足但依赖冲突”这一排查场景，说明怎样核对OpenWrt 版本与防火墙依赖，提供固件条件逐项判定表及适用边界。",
+    "aeoAnswer": "从目标发行版的要求逐项核对固件、内核和防火墙组件，不套用旧文章中的最低版本。",
+    "originalDeliverable": "固件条件逐项判定表。取证：对应版本 README 和包元数据。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "Nikki 系统版本满足但依赖冲突 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "Nikki 和 HomeProxy 怎么选 → P27-28。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "nikki → Mihomo透明代理与固件前置条件 → 证据记录。内链候选：/clients/homeproxy/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  },
+  {
+    "id": "C28",
+    "name": "HomeProxy",
+    "slug": "homeproxy",
+    "url": "/clients/homeproxy/",
+    "isFlagship": false,
+    "platforms": [
+      "router"
+    ],
+    "cores": [
+      "sing-box"
+    ],
+    "formats": [
+      "sing-box JSON"
+    ],
+    "maintenanceStatus": "maintained",
+    "officialRepo": "https://github.com/immortalwrt/homeproxy",
+    "primaryQuestion": "HomeProxy能否在当前固件上安装？  相关检索：HomeProxy 固件分支和软件源",
+    "titleDraft": "HomeProxy能否在当前固件上安装？固件分支和软件源核对指南",
+    "h1Draft": "HomeProxy能否在当前固件上安装？",
+    "descriptionDraft": "针对“软件源里没有对应包”这一排查场景，说明怎样核对固件分支和软件源，提供固件分支兼容证据卡及适用边界。",
+    "aeoAnswer": "同架构不能证明软件包跨固件分支兼容，需核对发行分支、仓库和依赖。",
+    "originalDeliverable": "固件分支兼容证据卡。取证：固件说明、源清单与包版本。缺少对应证据时仅提供检查方法，不给确定结论。",
+    "troubleshootCandidate": "HomeProxy 软件源里没有对应包 → #troubleshooting。该症状用于选题，不证明该软件存在此缺陷。",
+    "compareCandidate": "HomeProxy 和 Nikki 怎么选 → P27-28。先核对是否同平台同任务，再决定横评或解释差异。",
+    "entityChain": "homeproxy → sing-box路由代理、固件与架构 → 证据记录。内链候选：/clients/nikki/，仅在能回答下一步问题时加入。",
+    "verificationStatus": "kb_baseline_untested",
+    "verifiedAt": "2026-12-27"
+  }
+]

@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/article/FaqList.astro';
+import PriceTableFilter from '../../components/comparison/PriceTableFilter.astro';
+import { BRANDS, PLANS } from '../../lib/data';
+import { hasOneXClaim, computePricePerGb } from '../../lib/brand-peers';
+import { SITE_CONFIG } from '../../lib/site-config';
+
+const brandMap = new Map(BRANDS.map((b) => [b.id, b]));
+const items = PLANS.filter(
+  (p) =>
+    !p.isHistory &&
+    !p.isCustom &&
+    !p.hasPriceConflict &&
+    !p.hasQuotaConflict &&
+    p.branches.some((b) => b.currency === 'CNY' && b.cycle === '月' && b.amount !== null && b.amount <= 20),
+)
+  .map((p) => ({
+    plan: p,
+    brand: brandMap.get(p.brandId)!,
+    br: p.branches.find((b) => b.currency === 'CNY' && b.cycle === '月' && b.amount !== null && b.amount <= 20)!,
+  }))
+  .sort((a, b) => (a.br.amount ?? 1e9) - (b.br.amount ?? 1e9));
+
+const faqs = [
+  {
+    question: '为什么 99 元/年（折算 8.25 元/月）的套餐没有出现在 20 元以内月付页？',
+    answer: '因为年付套餐不支持单月购买，真实首付为 99 元而非 8.25 元。本页严格执行“仅收录存在真实月付报价分支且单月实付 ≤20 元（人民币）”的硬门槛。',
+  },
+  {
+    question: '20 元以内的真实月付机场最需要注意哪些隐性限制？',
+    answer: '重点核对四项：1）每月流量是否够用（低价档常见 50–150GB）；2）常用节点是否存在 1.5x/2x 高倍率；3）是否限制设备数（如仅限 1–3 台）；4）到期续费是否恢复更高原价。',
+  },
+];
+---
+<BaseLayout
+  title="20元以内真实月付机场筛选｜严剔年付折算的低首付方案 - 加速测"
+  description={`从 560 条去重套餐中筛选出 ${items.length} 条明确支持人民币单月购买且月付 ≤20 元的真实月付记录，杜绝年付折算冒充月付。`}
+  canonicalPath="/prices/under-20/"
+  pageType="CollectionPage"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  faqs={faqs}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '机场价格', href: '/prices/' },
+    { name: '20元内真实月付', href: '/prices/under-20/' },
+  ]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+      <span class="badge badge-ok">严格真实月付 · 零折算混入</span>
+      <span class="badge badge-purple">共 {items.length} 条人民币记录</span>
+    </div>
+    <h1 style="margin-top:0;">20 元以内真实月付机场筛选（低首付试错专区）</h1>
+    <p class="lead">
+      本页仅收录数据库中明确包含人民币「月」周期分支且实际首付 ≤20 元的套餐（排除定制、历史存档、美元计价及冲突冻结项），适合新手与学生党控制首次试错成本。
+    </p>
+  </section>
+
+  <PriceTableFilter tableId="prices-u20-tbl" totalCount={items.length} />
+
+  <section class="table-wrap" style="margin-top:14px;">
+    <table id="prices-u20-tbl">
+      <thead>
+        <tr>
+          <th>品牌 / 编号</th>
+          <th>套餐原名</th>
+          <th>真实月付</th>
+          <th>流量原文</th>
+          <th>设备规则（商家资料）</th>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map(({ plan, brand, br }) => (
+          <tr
+            data-search={`${brand.name} ${plan.name} ${plan.planId}`.toLowerCase()}
+            data-price={br.amount ?? ''}
+            data-per-gb={computePricePerGb(br.amount, plan.quotaGb) ?? ''}
+            data-device={brand.deviceRule.status}
+            data-mult-one={hasOneXClaim(brand, plan.quotaRaw) ? '1' : '0'}
+          >
+            <td>
+              <a href={`/brands/${brand.slug}/`} style="font-weight:800;">{brand.name}</a>
+              <div style="font-size:0.74rem;color:var(--text-muted);">{plan.planId}</div>
+            </td>
+            <td>{plan.name}</td>
+            <td><strong>¥{br.amount}/月</strong></td>
+            <td>{plan.quotaRaw}</td>
+            <td>{brand.deviceRule.deviceBindLimit ? `${brand.deviceRule.deviceBindLimit}台` : brand.deviceRule.unlimitedClaim ? '声称不限（待实测）' : '未注明'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <article class="prose-body" style="margin-top:18px;">
+    <h2>20 元以内真实月付档位的理性选购策略</h2>
+    <p>对于首次尝试跨境代理服务或只想验证自家宽带晚高峰连通性的读者来说，<strong>20 元以内的真实月付套餐</strong>是风险敞口最低的试错工具。与动辄首付 89 至 120 元的年付轻量包相比，哪怕体验不符合预期，单月实付的沉没成本也完全可控。</p>
+    <p>需要警惕的是，低价月付档通常在三条边界上会做出取舍：第一，部分极低月价档仅开放标准中转节点或存在较高节点倍率，真实可用流量需按倍率折算；第二，个别低价品牌存在明确的设备台数上限（例如 1 台、2 台或 3 台），手机与电脑同时在线前务必进入对应品牌档案页或 <a href="/tools/device-match/">设备匹配器</a> 核实；第三，所有数据均为 2026-12-27 授权资料基线，当前在售状态、续费单价与晚高峰表现（当前未实测）请以商家最新结算页为准。</p>
+    <h2>什么时候该从 20 元月付切向不限时包或常规档？</h2>
+    <p>如果你一个月只用不到 15GB 且经常连续两三个月完全闲置，哪怕每月只付 15 元，一年也会白白花掉 180 元并浪费绝大部分到期清零的额度——此时改选 <a href="/prices/traffic-packs/">不限时按量流量包</a> 往往更省钱；反之，如果你每天都需要高频远程会议、多端同步或观影，超出入门流量后与其反复花钱买高价手动重置包，不如直接核对 <a href="/prices/monthly/">常规月付中档</a> 或搭配 <a href="/backup/">主备双机场方案</a>。</p>
+  </article>
+
+  <FaqList title="20 元内月付常见问题" faqs={faqs} />
+</BaseLayout>

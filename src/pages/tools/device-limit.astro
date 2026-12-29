@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="多设备限制试算工具 - 区分设备绑定与同时在线IP - 加速测"
+  description="输入你的设备总数、不同网络同时在线数及商家规则原文数值，自动区分设备绑定、在线 IP 与未知限制。"
+  canonicalPath="/tools/device-limit/"
+  pageType="WebApplication"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '实用工具', href: '/tools/' }, { name: '多设备限制试算', href: '/tools/device-limit/' }]}
+>
+  <section class="card-purple">
+    <h1 style="margin-top:0;">多设备限制试算</h1>
+    <p class="lead">明确区分“设备绑定总数”“同时在线 IP 数”与“未注明”。规则留空时输出待确认，绝不假设为无限设备。</p>
+    <div class="field-grid" style="margin-top:14px;">
+      <div class="field"><label for="dl-total">你的总设备数（台）</label><input id="dl-total" type="number" min="1" value="4" /></div>
+      <div class="field"><label for="dl-ips">不同网络同时在线（处）</label><input id="dl-ips" type="number" min="1" value="2" /></div>
+      <div class="field"><label for="dl-bind-rule">商家注明设备绑定上限（留空未知）</label><input id="dl-bind-rule" type="number" min="1" placeholder="未注明请留空" /></div>
+      <div class="field"><label for="dl-ip-rule">商家注明在线 IP 上限（留空未知）</label><input id="dl-ip-rule" type="number" min="1" placeholder="未注明请留空" /></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;">
+      <button type="button" id="dl-calc" class="btn btn-primary">计算判断</button>
+      <button type="button" id="dl-reset" class="btn btn-secondary">清空规则</button>
+    </div>
+  </section>
+  <section id="dl-out" class="card" style="margin-top:18px;" aria-live="polite"></section>
+
+  <script is:inline>
+    (() => {
+      const out = document.getElementById('dl-out');
+      function run() {
+        const total = Math.max(1, Number(document.getElementById('dl-total').value) || 1);
+        const ips = Math.max(1, Number(document.getElementById('dl-ips').value) || 1);
+        const bVal = document.getElementById('dl-bind-rule').value.trim();
+        const iVal = document.getElementById('dl-ip-rule').value.trim();
+        const bindRule = bVal === '' ? null : Number(bVal);
+        const ipRule = iVal === '' ? null : Number(iVal);
+        const notes = [];
+        let badge = 'badge-neutral', title = '待确认（UNKNOWN）';
+
+        if (bindRule === null && ipRule === null) {
+          notes.push('设备绑定与在线 IP 规则均未填写，无法判断为“无限设备”，请向服务商核对最新条款。');
+        } else {
+          let ok = true;
+          if (bindRule !== null) {
+            if (total > bindRule) { ok = false; notes.push(`总设备 ${total} 台超过设备绑定上限 ${bindRule} 台（不兼容）。`); }
+            else notes.push(`总设备 ${total} 台在绑定上限 ${bindRule} 台以内。`);
+          } else {
+            notes.push('设备绑定上限未注明，注意不要由在线 IP 上限自动推断设备绑定数。');
+          }
+          if (ipRule !== null) {
+            if (ips > ipRule) { ok = false; notes.push(`不同网络并发 ${ips} 处超过在线 IP 上限 ${ipRule} 个（可能受限/触发拦截）。`); }
+            else notes.push(`当前并发出口 ${ips} 处在在线 IP 上限 ${ipRule} 个以内。`);
+          } else {
+            notes.push('在线 IP 上限未注明，异地多网络同时在线需确认。');
+          }
+          if (!ok) { badge = 'badge-bad'; title = '存在超限风险 (INCOMPATIBLE)'; }
+          else if (bindRule !== null && ipRule !== null) { badge = 'badge-ok'; title = '已知条件内满足 (MATCH)'; }
+          else { badge = 'badge-warn'; title = '部分满足 · 其余待确认 (CONDITIONAL)'; }
+        }
+        out.innerHTML = `<span class="badge ${badge}">${title}</span><ul style="margin:12px 0 0;padding-left:20px;">${notes.map((n) => `<li>${n}</li>`).join('')}</ul>`;
+      }
+      document.getElementById('dl-calc').addEventListener('click', run);
+      document.getElementById('dl-reset').addEventListener('click', () => {
+        document.getElementById('dl-bind-rule').value = '';
+        document.getElementById('dl-ip-rule').value = '';
+        run();
+      });
+      run();
+    })();
+  </script>
+</BaseLayout>

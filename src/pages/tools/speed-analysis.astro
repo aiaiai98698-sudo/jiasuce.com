@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="测速结果解读器｜延迟、抖动、丢包与成功率计算 - 加速测"
+  description="输入你自己测得的延迟、抖动、丢包率、下载上传以及成功/失败/未执行次数，生成客观场景影响说明，不将单次测试视为长期稳定性。"
+  canonicalPath="/tools/speed-analysis/"
+  pageType="WebApplication"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '实用工具', href: '/tools/' }, { name: '测速结果解读', href: '/tools/speed-analysis/' }]}
+>
+  <section class="card-purple">
+    <h1 style="margin-top:0;">测速结果解读器</h1>
+    <p class="lead">成功率 = 成功数 ÷（成功数 + 失败数），未执行不计入分母，无有效执行记为未知。单次测速绝不能代替长期稳定性。</p>
+    <div class="field-grid" style="margin-top:14px;">
+      <div class="field"><label for="sa-lat">平均延迟 (ms)</label><input id="sa-lat" type="number" min="0" value="65" /></div>
+      <div class="field"><label for="sa-jit">抖动 Jitter (ms)</label><input id="sa-jit" type="number" min="0" value="12" /></div>
+      <div class="field"><label for="sa-loss">丢包率 (%)</label><input id="sa-loss" type="number" min="0" max="100" step="0.1" value="0.5" /></div>
+      <div class="field"><label for="sa-dl">下载吞吐 (Mbps)</label><input id="sa-dl" type="number" min="0" value="120" /></div>
+      <div class="field"><label for="sa-ok">成功次数</label><input id="sa-ok" type="number" min="0" value="8" /></div>
+      <div class="field"><label for="sa-fail">失败次数</label><input id="sa-fail" type="number" min="0" value="2" /></div>
+      <div class="field"><label for="sa-skip">未执行次数</label><input id="sa-skip" type="number" min="0" value="3" /></div>
+    </div>
+    <button type="button" id="sa-btn" class="btn btn-primary" style="margin-top:14px;">生成解读</button>
+  </section>
+  <section id="sa-out" class="card" style="margin-top:18px;" aria-live="polite"></section>
+  <script is:inline>
+    (() => {
+      const out = document.getElementById('sa-out');
+      const r2 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
+      function run() {
+        const lat = Number(document.getElementById('sa-lat').value) || 0;
+        const jit = Number(document.getElementById('sa-jit').value) || 0;
+        const loss = Number(document.getElementById('sa-loss').value) || 0;
+        const dl = Number(document.getElementById('sa-dl').value) || 0;
+        const ok = Math.max(0, Math.floor(Number(document.getElementById('sa-ok').value) || 0));
+        const fail = Math.max(0, Math.floor(Number(document.getElementById('sa-fail').value) || 0));
+        const skip = Math.max(0, Math.floor(Number(document.getElementById('sa-skip').value) || 0));
+        const valid = ok + fail;
+        const rate = valid === 0 ? null : r2((ok / valid) * 100);
+        const notes = [];
+        if (loss > 1) notes.push(`丢包率 ${loss}% 偏高：实时视频会议与网页握手会明显卡顿或重传。`);
+        else notes.push(`丢包率 ${loss}% 处于较低区间。`);
+        if (jit > 25) notes.push(`抖动 ${jit}ms 波动较大：语音通话易出现断续或电音。`);
+        if (dl >= 50) notes.push(`下载吞吐 ${dl}Mbps 理论上可满足常见 4K 单路播放，但仍取决于持续稳定性与丢包。`);
+        else notes.push(`下载吞吐 ${dl}Mbps 更适合网页浏览与 1080p 以下媒体。`);
+        if (lat > 180) notes.push(`平均延迟 ${lat}ms 较高，交互型操作会有感知滞后。`);
+        out.innerHTML = `<div class="grid-3">
+          <div style="padding:14px;background:var(--purple-light);border-radius:12px;"><div style="font-size:0.78rem;color:var(--text-muted);">有效执行数（成功+失败）</div><div style="font-size:1.5rem;font-weight:900;color:var(--purple-deep);">${valid} 次</div><div style="font-size:0.76rem;color:var(--text-muted);">未执行 ${skip} 次不计入分母</div></div>
+          <div style="padding:14px;background:var(--bg-elevated);border-radius:12px;"><div style="font-size:0.78rem;color:var(--text-muted);">样本成功率</div><div style="font-size:1.5rem;font-weight:900;color:var(--purple-primary);">${rate === null ? '未知 (null)' : `${rate}%`}</div></div>
+          <div style="padding:14px;background:var(--bg-elevated);border-radius:12px;"><div style="font-size:0.78rem;color:var(--text-muted);">参考边界</div><div style="font-size:0.86rem;font-weight:700;margin-top:6px;">仅限当次样本，不代表晚高峰长期表现</div></div>
+        </div><ul style="margin:14px 0 0;padding-left:20px;">${notes.map((n) => `<li>${n}</li>`).join('')}</ul>`;
+      }
+      document.getElementById('sa-btn').addEventListener('click', run);
+      run();
+    })();
+  </script>
+</BaseLayout>

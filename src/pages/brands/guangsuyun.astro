@@ -1,0 +1,208 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/brand/Icon.astro';
+import FaqList from '../../components/article/FaqList.astro';
+import BrandPeers from '../../components/comparison/BrandPeers.astro';
+import { getBrandById, getPlansByBrand, getAffiliateInfo } from '../../lib/data';
+import { deviceStatusLabel } from '../../lib/matching/engine';
+import { DISCLOSURE_TEXT, SITE_CONFIG, isPromoEnabled } from '../../lib/site-config';
+import { Content as DeepContent } from '../../content/topics-deep/brand-guangsuyun.md';
+
+const brand = getBrandById('JC-001')!;
+const plans = getPlansByBrand('JC-001');
+const promoOn = isPromoEnabled();
+const aff = promoOn ? getAffiliateInfo('JC-001') : null;
+
+const faqs = [
+  {
+    question: '光速云 99 元轻量B版和 147 元永久C套餐怎么区分？',
+    answer: '轻量B版（JC-001-P02）为 99 元/年，折算月均 8.25 元，按月刷新 69GB 额度（不支持同套餐单月购买）；致敬斯诺克147永久C套餐（JC-001-P01）为 147 元/次，共 247GB 一次性总量包扣减，适合用量集中在少数月份或作为低频备用。',
+  },
+  {
+    question: '光速云优惠码 AMM 可以用于永久C套餐或轻量B版吗？',
+    answer: '不可以。根据项目方数据库第 11 区规则，光速云 AMM 不预填折扣比例，且永久C套餐（JC-001-P01）与轻量B版（JC-001-P02）明确排除在 AMM 适用范围之外。',
+  },
+  {
+    question: '光速云的“不限设备”和“全 IEPL”经过加速测实测了吗？',
+    answer: '尚未实测。以上描述均来自项目方汇总资料中的商家页面声明（整理日期 2026-12-27），当前未取得自有或授权实测样本，不作为速度或长期稳定性担保结论。',
+  },
+];
+---
+<BaseLayout
+  title="光速云（JC-001）品牌档案、套餐价格与设备限制核对 - 加速测"
+  description="光速云品牌档案与独立规则核对：完整展示 JC-001-P01 至 P07 七条套餐记录、首付/月均拆解、设备限制声明、AMM 优惠码排除条件与资料复核状态。"
+  canonicalPath="/brands/guangsuyun/"
+  pageType="WebPage"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  faqs={faqs}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '机场导航', href: '/airports/' },
+    { name: '光速云', href: '/brands/guangsuyun/' },
+  ]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+      <span class="badge badge-purple">机场品牌档案 · JC-001</span>
+      {promoOn && <span class="badge badge-yellow">主推商业展示品牌</span>}
+      <span class="badge badge-neutral">资料日期 {brand.sourceCollectedOn}</span>
+      <span class="badge badge-neutral">实测状态：未实测</span>
+    </div>
+    <h1 style="margin-top:0;">光速云：套餐、设备限制与条款核对</h1>
+    <p class="lead">
+      {brand.summary}
+    </p>
+
+    {promoOn && aff && (
+      <div class="callout" style="background:#fff;border-color:var(--purple-primary);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:16px;">
+        <div style="flex:1;min-width:240px;">
+          <strong style="color:var(--purple-deep);display:block;">{DISCLOSURE_TEXT}</strong>
+          <span style="font-size:0.84rem;color:var(--text-secondary);">
+            参考优惠/邀请码：<code>{aff.couponCode}</code> · {aff.couponNote}
+          </span>
+        </div>
+        {aff.registerUrl && (
+          <a
+            href={aff.registerUrl}
+            target="_blank"
+            rel="nofollow sponsored noopener"
+            class="btn btn-primary"
+          >
+            前往官方注册入口
+            <Icon name="external" size={15} />
+          </a>
+        )}
+      </div>
+    )}
+  </section>
+
+  <section class="grid-4" style="margin-top:18px;">
+    <div class="card" style="padding:16px;">
+      <div style="font-size:0.78rem;color:var(--text-muted);">资料记载年份</div>
+      <div style="font-size:1.35rem;font-weight:900;color:var(--purple-deep);">{brand.foundingYear ?? '未注明'} 年</div>
+      <div style="font-size:0.76rem;color:var(--text-muted);">非持续运营证明</div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <div style="font-size:0.78rem;color:var(--text-muted);">收录套餐行数</div>
+      <div style="font-size:1.35rem;font-weight:900;color:var(--purple-deep);">{plans.length} 行</div>
+      <div style="font-size:0.76rem;color:var(--text-muted);">原始顺序 P01–P07</div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <div style="font-size:0.78rem;color:var(--text-muted);">设备规则（商家声明）</div>
+      <div style="font-size:1rem;font-weight:800;color:var(--purple-deep);margin-top:4px;">{deviceStatusLabel(brand.deviceRule.status)}</div>
+      <div style="font-size:0.76rem;color:var(--text-muted);">1 倍计费（声明）</div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <div style="font-size:0.78rem;color:var(--text-muted);">当前实测 / 在售</div>
+      <div style="font-size:1rem;font-weight:800;color:var(--status-warn);margin-top:4px;">待实核</div>
+      <div style="font-size:0.76rem;color:var(--text-muted);">以结算页为准</div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:20px;">
+    <h2 style="margin-top:0;">套餐价格与周期拆解（JC-001-P01 至 P07）</h2>
+    <p style="font-size:0.88rem;color:var(--text-secondary);">
+      来源：项目方核实通过版数据库（历史整理日期 {brand.sourceCollectedOn}）。尾行「定制套餐」为展示价，需与常规套餐分栏核对。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>套餐编号</th>
+            <th>套餐原名</th>
+            <th>原价与付款期</th>
+            <th>折算月均</th>
+            <th>流量说明</th>
+            <th>复核状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          {plans.map((p) => {
+            const br = p.branches[0];
+            return (
+              <tr>
+                <td style="font-family:var(--font-mono);font-size:0.82rem;">{p.planId}</td>
+                <td>
+                  <strong>{p.name}</strong>
+                  {p.isCustom && <span class="badge badge-warn" style="margin-left:6px;">定制/展示</span>}
+                </td>
+                <td>{p.priceRaw}</td>
+                <td>
+                  {br?.cycle === '月' ? (
+                    <span>¥{br.amount} <span class="badge badge-ok">真实月付</span></span>
+                  ) : br?.equivalentMonthly != null ? (
+                    <span>¥{br.equivalentMonthly}/月 <span class="badge badge-neutral">折算参考</span></span>
+                  ) : (
+                    <span style="color:var(--text-muted);">按次不适用</span>
+                  )}
+                </td>
+                <td>{p.quotaRaw}</td>
+                <td><span class="badge badge-neutral">历史资料 · 在售待核</span></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:20px;">
+    <h2 style="margin-top:0;">永久C（147元/247GB）vs 轻量B（99元/年）年支出模型对比图</h2>
+    <p style="font-size:0.86rem;color:var(--text-secondary);">
+      基于历史资料标价做纯公式算账（不代表当前在售或性能结论）：永久C（<code>JC-001-P01</code>）按 147 元/247GB 一次性扣减；轻量B（<code>JC-001-P02</code>）按 99 元/年且每月上限 69GB 清零计算。当单月出现超过 69GB 的集中突发用量，或全年仅使用 1–2 个月时，两档成本与适配性发生逆转。
+    </p>
+    <figure style="margin:14px 0 0;">
+      <svg viewBox="0 0 760 264" width="760" height="264" role="img" aria-label="光速云永久C与轻量B按年度用量场景的支出公式对比图" style="width:100%;height:auto;display:block;background:#FCFAFF;border:1px solid #EFE4FF;border-radius:16px;">
+        <g font-size="12" font-weight="700">
+          <rect x="24" y="14" width="14" height="14" rx="4" fill="#7938DB" />
+          <text x="44" y="25" fill="#292239">JC-001-P01 永久C（147元/247GB 不限时池）</text>
+          <rect x="330" y="14" width="14" height="14" rx="4" fill="#FFD65A" stroke="#D97706" stroke-width="1" />
+          <text x="350" y="25" fill="#292239">JC-001-P02 轻量B（99元/年，月限 69GB）</text>
+        </g>
+
+        <!-- Scenario 1: 80GB/yr light backup -->
+        <text x="24" y="66" font-size="13" fill="#292239" font-weight="700">场景 A：低频备用（全年 80GB，均摊）</text>
+        <rect x="280" y="50" width="147" height="16" rx="8" fill="#7938DB" />
+        <text x="435" y="62" font-size="12" fill="#48158F" font-weight="700">¥147（剩余 167GB 可跨年留用）</text>
+        <rect x="280" y="72" width="99" height="16" rx="8" fill="#FFD65A" stroke="#D97706" stroke-width="1" />
+        <text x="387" y="84" font-size="12" fill="#92400E" font-weight="700">¥99（年付到期清零，首付低 48 元）</text>
+
+        <!-- Scenario 2: 200GB/yr burst -->
+        <text x="24" y="138" font-size="13" fill="#292239" font-weight="700">场景 B：集中突发（全年 200GB，单月曾用 100GB）</text>
+        <rect x="280" y="122" width="147" height="16" rx="8" fill="#7938DB" />
+        <text x="435" y="134" font-size="12" fill="#48158F" font-weight="700">¥147（单池完整覆盖单月 100GB 峰值）</text>
+        <rect x="280" y="144" width="99" height="16" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1" stroke-dasharray="4 2" />
+        <text x="387" y="156" font-size="12" fill="#B91C1C" font-weight="700">¥99 + 峰值超限（单月 69GB 上限不足）</text>
+
+        <!-- Scenario 3: 55GB/mo x 12 = 660GB/yr -->
+        <text x="24" y="210" font-size="13" fill="#292239" font-weight="700">场景 C：稳定轻度（每月 55GB × 12 = 660GB）</text>
+        <rect x="280" y="194" width="330" height="16" rx="8" fill="#7938DB" />
+        <text x="618" y="206" font-size="12" fill="#48158F" font-weight="700">¥441（需 3 份）</text>
+        <rect x="280" y="216" width="99" height="16" rx="8" fill="#FFD65A" stroke="#D97706" stroke-width="1" />
+        <text x="387" y="228" font-size="12" fill="#166534" font-weight="700">¥99（折算 ¥8.25/月，理论全年覆盖）</text>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="card" style="margin-top:20px;">
+    <h2 style="margin-top:0;">商家资料摘录与核对边界</h2>
+    <ul style="padding-left:20px;margin:0;display:flex;flex-direction:column;gap:8px;font-size:0.92rem;">
+      <li><strong>线路与速度（商家描述，未经实测）：</strong>{brand.routeClaimRaw ?? '未注明'}</li>
+      <li><strong>流量与设备（商家描述，未经实测）：</strong>{brand.deviceRule.rawText ?? '未注明'}</li>
+      <li><strong>节点地区范围（商家资料）：</strong>{brand.regionClaimRaw ?? '未注明'}</li>
+      <li><strong>资料来源与隔离说明：</strong>光速云在首页与本页保留独立商业展示地位，但在设备匹配、价格排序及原创研究中与全部 79 家品牌遵循完全相同的客观规则。</li>
+    </ul>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+      <a href="/compare/" class="btn btn-secondary">与其他品牌横向对比</a>
+      <a href="/tools/device-match/" class="btn btn-primary">用设备匹配器检验</a>
+    </div>
+  </section>
+
+  <article class="prose-body" style="margin-top:18px;">
+    <DeepContent />
+  </article>
+
+  <BrandPeers brandId={brand.id} brandName={brand.name} />
+
+  <FaqList title="光速云常见问题" faqs={faqs} />
+</BaseLayout>

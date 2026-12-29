@@ -1,0 +1,19 @@
+---
+export interface Props {
+  size?: number;
+}
+const { size = 40 } = Astro.props;
+---
+<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="jiasuce-logo-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B4CF0" />
+      <stop offset="100%" stop-color="#48158F" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#jiasuce-logo-grad)" />
+  <path d="M32 13c7 5 11 13 11 21l-11 6-11-6c0-8 4-16 11-21Z" fill="#FFFFFF" />
+  <circle cx="32" cy="27" r="4.5" fill="#7938DB" />
+  <path d="M21 34l-5 8 8-3M43 34l5 8-8-3" fill="#FFD65A" />
+  <path d="M28 41l4 9 4-9h-8Z" fill="#FFD65A" />
+</svg>

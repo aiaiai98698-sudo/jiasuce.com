@@ -1,0 +1,49 @@
+---
+import Logo from '../brand/Logo.astro';
+import Icon from '../brand/Icon.astro';
+import { SITE_CONFIG } from '../../lib/site-config';
+---
+<header class="app-topbar">
+  <button
+    type="button"
+    class="mobile-menu-btn"
+    id="mobile-menu-toggle"
+    aria-label="打开专题导航"
+    aria-expanded="false"
+    aria-controls="site-sidebar"
+  >
+    <Icon name="menu" size={20} />
+  </button>
+
+  <a href="/" class="topbar-brand" aria-label="加速测首页">
+    <Logo size={38} />
+    <span class="topbar-brand-text">
+      <span class="topbar-brand-name">{SITE_CONFIG.nameZh}</span>
+      <span class="topbar-brand-domain">{SITE_CONFIG.domain}</span>
+    </span>
+  </a>
+
+  <form class="topbar-search-form" action="/search/" method="get" role="search">
+    <span class="topbar-search-icon"><Icon name="search" size={17} /></span>
+    <label for="topbar-q" class="sr-only">站内搜索</label>
+    <input
+      id="topbar-q"
+      name="q"
+      type="search"
+      class="topbar-search-input"
+      placeholder="站内搜索：搜索机场、教程、客户端、使用场景等"
+      autocomplete="off"
+    />
+    <button type="submit" class="topbar-search-btn">搜索</button>
+  </form>
+
+  <div class="topbar-actions">
+    <a href="/tools/device-match/" class="btn btn-primary" style="padding:8px 15px;font-size:0.86rem;">
+      <Icon name="spark" size={15} />
+      设备匹配
+    </a>
+    <a href="/tools/" class="btn btn-secondary" style="padding:8px 14px;font-size:0.86rem;">
+      实用工具
+    </a>
+  </div>
+</header>

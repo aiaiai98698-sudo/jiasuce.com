@@ -1,0 +1,805 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/brand/Icon.astro';
+import GuangsuyunBanner from '../components/evidence/GuangsuyunBanner.astro';
+import { HOME_QUICK_TASKS } from '../lib/navigation';
+import { BRANDS, PLANS, RESEARCH_SUMMARY } from '../lib/data';
+import { ARTICLES_META } from '../lib/articles-meta';
+import { deviceStatusLabel } from '../lib/matching/engine';
+
+// Build an objective sample comparison table: pick representative CNY monthly/annual/total plans
+// across distinct brands sorted deterministically by brand ID (ZERO promo boost!).
+const samplePlanIds = [
+  'JC-001-P02', 'JC-001-P01', 'JC-002-P01', 'JC-003-P01',
+  'JC-004-P01', 'JC-035-P02', 'JC-036-P01', 'JC-060-P01',
+];
+const comparisonRows = samplePlanIds
+  .map((id) => {
+    const plan = PLANS.find((p) => p.planId === id);
+    if (!plan) return null;
+    const brand = BRANDS.find((b) => b.id === plan.brandId);
+    if (!brand) return null;
+    const branch = plan.branches[0] ?? null;
+    return { plan, brand, branch };
+  })
+  .filter((x): x is NonNullable<typeof x> => x !== null);
+
+const me = RESEARCH_SUMMARY.monthlyEligibility;
+const dev = RESEARCH_SUMMARY.deviceLimitSurvey.breakdown as Record<string, number>;
+---
+<BaseLayout
+  title="加速测 - 机场推荐、设备匹配与机场客户端指南"
+  description="加速测（JiasuCe）面向全球中文用户提供基于设备与使用场景的机场智能匹配、79家品牌资料库、560条套餐报价拆解、28款客户端兼容性矩阵与原创网络研究。"
+  canonicalPath="/"
+  pageType="WebSite"
+>
+  <!-- 03. Hero: Main H1 + Purple 3D Robot Mascot -->
+  <section class="hero-card" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <span class="badge badge-purple" style="margin-bottom:10px;">
+        <Icon name="spark" size={13} />
+        设备匹配驱动 · 客观数据与商业展示分离
+      </span>
+      <h1 id="hero-title" class="hero-h1">你的设备，适合哪种机场？</h1>
+      <p class="hero-lead">
+        用「设备匹配」快速找到适合你的设备与使用场景的机场类型，选购更省心，使用更高效。
+      </p>
+      <div class="hero-cta-row">
+        <a href="/tools/device-match/" class="btn btn-primary">
+          <Icon name="spark" size={16} />
+          开始设备匹配
+        </a>
+        <a href="/devices/multiple/" class="btn btn-secondary">
+          <Icon name="devices" size={16} />
+          多设备选购指南
+        </a>
+      </div>
+      <div class="hero-data-meta">
+        <span>已导入 <strong>{BRANDS.length}</strong> 家授权品牌档案</span>
+        <span>·</span>
+        <span><strong>{PLANS.length}</strong> 条去重套餐 ID</span>
+        <span>·</span>
+        <span><strong>{RESEARCH_SUMMARY.clientCompatibility.totalClients}</strong> 款全深度客户端</span>
+        <span>·</span>
+        <span><strong>{ARTICLES_META.length}</strong> 篇长尾实证指南</span>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <picture>
+        <source srcset="/images/hero-robot.avif" type="image/avif" />
+        <source srcset="/images/hero-robot.webp" type="image/webp" />
+        <img
+          src="/images/hero-robot.webp"
+          alt="佩戴紫色耳机的圆润 3D 机器人与笔记本电脑、手机、云朵及小火箭"
+          width="960"
+          height="540"
+          class="mascot-float hero-img"
+          fetchpriority="high"
+        />
+      </picture>
+    </div>
+  </section>
+
+  <!-- 04. Left: Device Matching Card  |  05. Right: Six Quick Task Cards -->
+  <section class="home-dual-grid" aria-label="设备匹配与常用任务">
+    <div class="card-purple device-picker-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:1.22rem;">快速设备匹配</h2>
+        <span class="badge badge-yellow">规则引擎 · 本地计算</span>
+      </div>
+      <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:14px;">
+        先选择常用主设备，再补充同时在线需求与预算，即可核对已知限制与待确认项。
+      </p>
+
+      <div class="device-btn-grid" role="group" aria-label="常用操作系统">
+        <a href="/tools/device-match/?os=windows" class="device-tile is-selected" data-os="windows" aria-pressed="true">
+          <Icon name="laptop" size={24} />
+          <strong>Windows</strong>
+          <span>桌面 / 办公</span>
+        </a>
+        <a href="/tools/device-match/?os=android" class="device-tile" data-os="android" aria-pressed="false">
+          <Icon name="phone" size={24} />
+          <strong>Android</strong>
+          <span>手机 / 平板</span>
+        </a>
+        <a href="/tools/device-match/?os=ios" class="device-tile" data-os="ios" aria-pressed="false">
+          <Icon name="phone" size={24} />
+          <strong>iOS</strong>
+          <span>iPhone / iPad</span>
+        </a>
+      </div>
+
+      <details class="more-devices">
+        <summary>继续选择其他设备（macOS、Linux、路由器）</summary>
+        <div class="device-btn-grid" style="margin-top:10px;">
+          <a href="/tools/device-match/?os=macos" class="device-tile device-tile-sm" data-os="macos" aria-pressed="false">
+            <Icon name="laptop" size={20} />
+            <strong>macOS</strong>
+            <span>MacBook / 台式</span>
+          </a>
+          <a href="/tools/device-match/?os=linux" class="device-tile device-tile-sm" data-os="linux" aria-pressed="false">
+            <Icon name="grid" size={20} />
+            <strong>Linux</strong>
+            <span>桌面 / 终端</span>
+          </a>
+          <a href="/tools/device-match/?os=router" class="device-tile device-tile-sm" data-os="router" aria-pressed="false">
+            <Icon name="network" size={20} />
+            <strong>路由器及其他</strong>
+            <span>OpenWrt / 家庭</span>
+          </a>
+        </div>
+      </details>
+
+      <!-- Inline lightweight controls for instant homepage preview -->
+      <div class="home-match-controls" aria-label="快速匹配参数">
+        <label class="hm-ctrl">
+          <span>设备总数</span>
+          <select id="hm-devices">
+            <option value="2" selected>1–2 台</option>
+            <option value="4">3–4 台</option>
+            <option value="6">5+ 台</option>
+          </select>
+        </label>
+        <label class="hm-ctrl">
+          <span>付款周期</span>
+          <select id="hm-cycle">
+            <option value="any" selected>不限周期</option>
+            <option value="monthly">仅真实月付</option>
+            <option value="annual">年付轻量</option>
+            <option value="traffic_pack">不限时包</option>
+          </select>
+        </label>
+        <label class="hm-ctrl">
+          <span>预算参考</span>
+          <select id="hm-budget">
+            <option value="" selected>不限预算</option>
+            <option value="20">≤ ¥20/月</option>
+            <option value="40">≤ ¥40/月</option>
+            <option value="100">≤ ¥100 首付</option>
+          </select>
+        </label>
+      </div>
+
+      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+        <button type="button" id="hm-run-btn" class="btn btn-primary" style="padding:8px 14px;font-size:0.85rem;">
+          <Icon name="spark" size={14} />
+          就地预览 Top 5
+        </button>
+        <a href="/tools/device-match/" id="hm-full-link" class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem;">
+          展开全部 560 条
+          <Icon name="arrow" size={14} />
+        </a>
+      </div>
+
+      <!-- Inline instant preview output container -->
+      <div id="hm-preview-box" class="hm-preview-box" hidden aria-live="polite">
+        <div id="hm-preview-summary" class="hm-preview-summary"></div>
+        <div id="hm-preview-list" class="hm-preview-list"></div>
+      </div>
+
+      <p style="margin:10px 0 0;font-size:0.78rem;color:var(--text-muted);">
+        纯客观规则引擎本地计算，不收集订阅地址或账号，不受商业推广排序影响。
+      </p>
+    </div>
+
+    <div class="card quick-tasks-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:1.22rem;">常用任务快捷入口</h2>
+        <a href="/sitemap/" style="font-size:0.82rem;font-weight:700;">全部页面 →</a>
+      </div>
+      <div class="quick-grid">
+        {HOME_QUICK_TASKS.map((task) => (
+          <a href={task.href} class="quick-tile">
+            <span class="quick-icon">
+              <Icon name={task.icon} size={20} />
+            </span>
+            <div>
+              <strong>{task.label}</strong>
+              <span>{task.desc}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 06. Independent Commercial Banner (Guangsuyun) -->
+  <section style="margin-top:22px;" aria-label="独立商业展示">
+    <GuangsuyunBanner />
+  </section>
+
+  <!-- 07. Objective Plan Comparison Sample -->
+  <section class="card" style="margin-top:24px;" aria-labelledby="home-compare-heading">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
+      <div>
+        <h2 id="home-compare-heading" style="margin:0;">套餐首付、折算月均与实测状态抽样</h2>
+        <p style="margin:4px 0 0;font-size:0.88rem;color:var(--text-secondary);">
+          按品牌编号顺序抽样展示不同计费周期样本（非推荐排名）；年付折算月均不等于支持单月购买，实测状态当前均如实标注为“未实测”。
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="/prices/" class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem;">全部价格拆解</a>
+        <a href="/compare/" class="btn btn-primary" style="padding:8px 14px;font-size:0.85rem;">横向对比工具</a>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>编号 / 品牌</th>
+            <th>套餐名称</th>
+            <th>首付 / 周期</th>
+            <th>折算月均</th>
+            <th>流量说明</th>
+            <th>设备规则（商家资料）</th>
+            <th>实测状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          {comparisonRows.map(({ plan, brand, branch }) => (
+            <tr>
+              <td>
+                <a href={`/brands/${brand.slug}/`} style="font-weight:800;">{brand.name}</a>
+                <div style="font-size:0.76rem;color:var(--text-muted);">{plan.planId}</div>
+              </td>
+              <td>{plan.name}</td>
+              <td>
+                {branch && branch.amount !== null ? (
+                  <>
+                    <strong>{branch.currency === 'USD' ? '$' : '¥'}{branch.amount}</strong>
+                    <span style="color:var(--text-muted);"> / {branch.cycle}</span>
+                  </>
+                ) : (
+                  <span class="badge badge-warn">待核实</span>
+                )}
+              </td>
+              <td>
+                {branch?.cycle === '月' ? (
+                  <span><strong>¥{branch.amount}</strong> <span class="badge badge-ok">真实月付</span></span>
+                ) : branch?.equivalentMonthly != null ? (
+                  <span>{branch.currency === 'USD' ? '$' : '¥'}{branch.equivalentMonthly}/月 <span class="badge badge-neutral">折算参考</span></span>
+                ) : (
+                  <span style="color:var(--text-muted);">按次不适用</span>
+                )}
+              </td>
+              <td>{plan.quotaRaw}</td>
+              <td>
+                <span class={`badge ${brand.deviceRule.status === 'device_limited' ? 'badge-purple' : brand.deviceRule.status === 'unlimited_claim' ? 'badge-warn' : 'badge-neutral'}`}>
+                  {deviceStatusLabel(brand.deviceRule.status)}
+                </span>
+                {brand.deviceRule.deviceBindLimit !== null && (
+                  <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:2px;">上限 {brand.deviceRule.deviceBindLimit} 台</div>
+                )}
+              </td>
+              <td><span class="badge badge-neutral">未实测</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:6px 0 0;font-size:0.8rem;color:var(--text-muted);">
+      注：以上数据来源为项目方核实通过版数据库（整理日期 2026-12-27），当前未验证实时在售状态与速度表现；冲突记录（如环球梯 JC-030-P11 双值 650GB/1000GB）已冻结，不参与性价比排序。
+    </p>
+  </section>
+
+  <!-- 08. Research & Pillar Articles -->
+  <section style="margin-top:24px;" aria-labelledby="home-research-heading">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+      <h2 id="home-research-heading" style="margin:0;">原创研究与核心专题入口</h2>
+      <a href="/research/" style="font-size:0.88rem;font-weight:700;">查看全部研究 →</a>
+    </div>
+
+    <div class="grid-3">
+      <a href="/devices/multiple/" class="card research-card">
+        <span class="badge badge-yellow">S++ 万字核心支柱</span>
+        <h3>多设备机场怎么选？</h3>
+        <p>手机、电脑、平板与家庭网络同时在线的完整选购、流量估算、限制辨析与故障回退指南。</p>
+        <span class="research-link">阅读完整指南 →</span>
+      </a>
+
+      <a href="/research/monthly-eligibility/" class="card research-card">
+        <span class="badge badge-purple">研究一 · 样本复算</span>
+        <h3>套餐月付资格研究</h3>
+        <p>
+          544 个含报价分支的套餐中，130 个含年付记录的套餐有 <strong>{me.annualWithoutMonthly}</strong> 个（{me.annualWithoutMonthlyRate}%）未见同套餐月付分支。
+        </p>
+        <span class="research-link">查看研究与口径 →</span>
+      </a>
+
+      <a href="/research/device-limits/" class="card research-card">
+        <span class="badge badge-purple">研究二 · 规则调查</span>
+        <h3>设备限制调查</h3>
+        <p>
+          79 家品牌中，<strong>{dev.device_limited ?? 0}</strong> 家注明设备数、<strong>{dev.unlimited_claim ?? 0}</strong> 家称不限、<strong>{dev.unknown ?? 0}</strong> 家未注明、<strong>{dev.conflict ?? 0}</strong> 家冲突冻结。
+        </p>
+        <span class="research-link">查看分布统计 →</span>
+      </a>
+
+      <a href="/research/compatibility/" class="card research-card">
+        <span class="badge badge-purple">研究三 · 矩阵</span>
+        <h3>客户端兼容性研究</h3>
+        <p>按 Windows、macOS、Android、iOS、Linux 与 OpenWrt 拆分 28 款客户端、内核与配置格式。</p>
+        <span class="research-link">打开兼容性矩阵 →</span>
+      </a>
+
+      <a href="/guides/clash/" class="card research-card">
+        <span class="badge badge-ok">教程 · S+ 专题</span>
+        <h3>Clash 与 Mihomo 教程</h3>
+        <p>覆盖 Clash Verge Rev、FlClash、Clash Mi 的配置结构、系统代理、TUN 与回退检查清单。</p>
+        <span class="research-link">阅读配置教程 →</span>
+      </a>
+
+      <a href="/speedtest/" class="card research-card">
+        <span class="badge badge-neutral">方法 · 未实测</span>
+        <h3>晚高峰测速与解读</h3>
+        <p>拆解延迟、抖动、丢包与吞吐量含义；当前未获取授权实测环境，严格标记 BLOCKED。</p>
+        <span class="research-link">了解测速方法 →</span>
+      </a>
+    </div>
+
+    <div class="card" style="margin-top:16px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
+          <span class="badge badge-yellow">深度决策指南（{ARTICLES_META.length} 篇）</span>
+          <a href="/articles/annual-vs-monthly-trap/" class="badge badge-purple">年付折算 vs 真实月付</a>
+          <a href="/articles/airport-subscription-renewal-price-trap/" class="badge badge-purple">首单续费防涨价</a>
+          <a href="/articles/device-limit-vs-online-ip/" class="badge badge-purple">设备数 vs 在线IP</a>
+          <a href="/articles/airport-traffic-sudden-drain-audit/" class="badge badge-purple">流量一夜跑光审计</a>
+          <a href="/articles/airport-shutdown-runaway-risk-checklist/" class="badge badge-purple">防跑路首付止损</a>
+          <a href="/articles/windows-wsl2-proxy-networking-guide/" class="badge badge-purple">WSL2 镜像代理</a>
+          <a href="/articles/macos-clash-tun-and-lan-sharing-guide/" class="badge badge-purple">macOS TUN 与隔空投送</a>
+          <a href="/articles/home-nas-docker-proxy-deployment-guide/" class="badge badge-purple">NAS Docker 防断网</a>
+          <a href="/articles/apple-tv-console-proxy-gateway-guide/" class="badge badge-purple">Apple TV / 主机网关</a>
+          <a href="/articles/subscription-format-clash-vs-singbox-vs-base64/" class="badge badge-purple">三大订阅格式对比</a>
+        </div>
+        <a href="/articles/" style="font-size:0.84rem;font-weight:800;white-space:nowrap;">全部 {ARTICLES_META.length} 篇深度指南 →</a>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid #F0E6FF;">
+        <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
+          <span class="badge badge-ok">28 款全深度客户端</span>
+          <a href="/clients/clash-verge-rev/" class="badge badge-neutral">Clash Verge Rev</a>
+          <a href="/clients/flclash/" class="badge badge-neutral">FlClash</a>
+          <a href="/clients/v2rayn/" class="badge badge-neutral">v2rayN</a>
+          <a href="/clients/v2rayng/" class="badge badge-neutral">v2rayNG</a>
+          <a href="/clients/shadowrocket/" class="badge badge-neutral">Shadowrocket</a>
+          <a href="/clients/stash/" class="badge badge-neutral">Stash</a>
+          <a href="/clients/hiddify/" class="badge badge-neutral">Hiddify</a>
+          <a href="/clients/karing/" class="badge badge-neutral">Karing</a>
+          <a href="/clients/openclash/" class="badge badge-neutral">OpenClash</a>
+          <a href="/clients/homeproxy/" class="badge badge-neutral">HomeProxy</a>
+          <a href="/clients/nikki/" class="badge badge-neutral">Nikki</a>
+        </div>
+        <a href="/clients/" style="font-size:0.84rem;font-weight:800;white-space:nowrap;">全部 28 款客户端 →</a>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid #F0E6FF;">
+        <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
+          <span class="badge badge-purple">数据与价格专题</span>
+          <a href="/prices/under-20/" class="badge badge-neutral">20元内真实月付</a>
+          <a href="/prices/annual-light/" class="badge badge-neutral">百元内年付轻量</a>
+          <a href="/prices/traffic-packs/" class="badge badge-neutral">不限时流量包</a>
+          <a href="/prices/usd/" class="badge badge-neutral">美元计价专题</a>
+          <a href="/prices/gib/" class="badge badge-neutral">GiB 单位核对</a>
+          <a href="/research/conflicts/" class="badge badge-neutral">双值冲突审计</a>
+          <a href="/research/brands-timeline/" class="badge badge-neutral">79品牌年份分布</a>
+          <a href="/rss.xml" class="badge badge-neutral">RSS 2.0 订阅源</a>
+        </div>
+        <a href="/prices/" style="font-size:0.84rem;font-weight:800;white-space:nowrap;">进入价格图表页 →</a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const tiles = Array.from(document.querySelectorAll('.device-picker-card .device-tile[data-os]'));
+      const devSel = document.getElementById('hm-devices');
+      const cycSel = document.getElementById('hm-cycle');
+      const budSel = document.getElementById('hm-budget');
+      const runBtn = document.getElementById('hm-run-btn');
+      const fullLink = document.getElementById('hm-full-link');
+      const box = document.getElementById('hm-preview-box');
+      const sumEl = document.getElementById('hm-preview-summary');
+      const listEl = document.getElementById('hm-preview-list');
+      if (!tiles.length || !devSel || !cycSel || !budSel || !runBtn || !box) return;
+
+      let selectedOs = 'windows';
+      let datasetPromise = null;
+
+      function loadDataset() {
+        if (!datasetPromise) {
+          datasetPromise = fetch('/data/match-entities.json')
+            .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+        }
+        return datasetPromise;
+      }
+
+      function esc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function syncFullLink() {
+        const params = new URLSearchParams();
+        params.set('os', selectedOs);
+        params.set('devices', devSel.value);
+        if (cycSel.value !== 'any') params.set('cycle', cycSel.value);
+        if (budSel.value) params.set('budget', budSel.value);
+        fullLink.setAttribute('href', `/tools/device-match/?${params.toString()}`);
+      }
+
+      function evalObjective(plan, brand, input) {
+        let status = 'MATCH';
+        let reason = '';
+        const setSt = (next, msg) => {
+          const ord = { MATCH: 0, CONDITIONAL: 1, UNKNOWN: 2, INCOMPATIBLE: 3 };
+          if (ord[next] > ord[status]) { status = next; reason = msg; }
+          else if (!reason && msg) reason = msg;
+        };
+
+        if (plan.isHistory) setSt('INCOMPATIBLE', '历史存档记录');
+        if (plan.isCustom) setSt('CONDITIONAL', '定制/展示价需询价核实');
+        if (plan.hasPriceConflict || plan.hasQuotaConflict) setSt('UNKNOWN', '存在双值冲突已冻结');
+
+        const dr = plan.deviceRule && plan.deviceRule.status !== 'unknown' ? plan.deviceRule : brand.deviceRule;
+        if (dr.hasConflict || dr.status === 'conflict') {
+          setSt('UNKNOWN', '设备规则冲突冻结');
+        } else if (dr.deviceBindLimit !== null) {
+          if (input.deviceCount > dr.deviceBindLimit) setSt('INCOMPATIBLE', `设备上限 ${dr.deviceBindLimit} 台`);
+          else if (!reason) reason = `注明设备上限 ${dr.deviceBindLimit} 台（未实测）`;
+        } else if (dr.onlineIpLimit !== null) {
+          setSt('CONDITIONAL', `仅注明在线 IP 上限 ${dr.onlineIpLimit}`);
+        } else if (dr.unlimitedClaim) {
+          setSt('CONDITIONAL', '商家声称不限设备（未实测）');
+        } else {
+          setSt('UNKNOWN', '未注明设备限制（不可推无限）');
+        }
+
+        const validB = (plan.branches || []).filter((b) => b.amount !== null);
+        let br = null;
+        if (validB.length === 0) {
+          setSt('UNKNOWN', '无标准报价分支');
+        } else {
+          const byC = validB.filter((b) => {
+            if (input.cycle === 'monthly') return b.cycle === '月';
+            if (input.cycle === 'annual') return b.cycle === '年';
+            if (input.cycle === 'traffic_pack') return b.cycle === '次';
+            return true;
+          });
+          if (byC.length === 0) {
+            setSt('INCOMPATIBLE', '无对应周期分支');
+            br = validB[0];
+          } else {
+            br = [...byC].sort((a, b) => a.amount - b.amount)[0];
+          }
+        }
+
+        if (br && br.amount !== null) {
+          if (br.currency !== 'CNY') {
+            setSt('CONDITIONAL', `非人民币计价（${br.currencyRaw}）`);
+          } else if (input.budgetVal !== null) {
+            if (input.budgetMode === 'first_pay' && br.amount > input.budgetVal) {
+              setSt('INCOMPATIBLE', `首付 ¥${br.amount} 超预算`);
+            } else if (input.budgetMode === 'monthly') {
+              const ref = br.cycle === '月' ? br.amount : br.equivalentMonthly;
+              if (ref !== null && ref > input.budgetVal) setSt('INCOMPATIBLE', `月均 ¥${ref} 超预算`);
+            }
+          }
+        }
+
+        const rank = { MATCH: 0, CONDITIONAL: 1, UNKNOWN: 2, INCOMPATIBLE: 3 };
+        const priceKey = br && br.currency === 'CNY' && br.amount !== null ? (br.equivalentMonthly ?? br.amount) : 999999;
+        return {
+          planId: plan.planId,
+          brandName: brand.name,
+          brandSlug: brand.slug,
+          planName: plan.name,
+          status,
+          reason: reason || '请核对结算页最新条款与客户端协议',
+          br,
+          quotaRaw: plan.quotaRaw,
+          sortKey: rank[status] * 10000000 + Math.round(priceKey * 100),
+        };
+      }
+
+      const badgeMap = {
+        MATCH: ['符合', 'badge-ok'],
+        CONDITIONAL: ['需确认', 'badge-warn'],
+        UNKNOWN: ['未知', 'badge-neutral'],
+        INCOMPATIBLE: ['不符', 'badge-bad'],
+      };
+
+      async function runInlinePreview() {
+        syncFullLink();
+        box.hidden = false;
+        sumEl.textContent = '正在本地计算 560 条客观套餐…';
+        listEl.innerHTML = '';
+        try {
+          const data = await loadDataset();
+          const bMap = new Map((data.brands || []).map((b) => [b.id, b]));
+          const bRaw = budSel.value;
+          const input = {
+            os: selectedOs,
+            deviceCount: Number(devSel.value) || 2,
+            cycle: cycSel.value,
+            budgetVal: bRaw ? Number(bRaw) : null,
+            budgetMode: bRaw === '100' ? 'first_pay' : 'monthly',
+          };
+          const res = (data.plans || [])
+            .map((p) => { const b = bMap.get(p.brandId); return b ? evalObjective(p, b, input) : null; })
+            .filter(Boolean)
+            .sort((a, b) => a.sortKey - b.sortKey || a.planId.localeCompare(b.planId));
+
+          const c = { MATCH: 0, CONDITIONAL: 0, UNKNOWN: 0, INCOMPATIBLE: 0 };
+          for (const r of res) c[r.status]++;
+
+          sumEl.innerHTML = `<strong>${esc(selectedOs.toUpperCase())}</strong> · 符合 <strong style="color:var(--status-ok);">${c.MATCH}</strong> · 需确认 <strong style="color:var(--status-warn);">${c.CONDITIONAL}</strong> · 未知 <strong>${c.UNKNOWN}</strong> · 不符 <strong style="color:var(--status-bad);">${c.INCOMPATIBLE}</strong>`;
+
+          const top5 = res.slice(0, 5);
+          listEl.innerHTML = top5
+            .map((r) => {
+              const [lbl, cls] = badgeMap[r.status];
+              const priceStr = r.br && r.br.amount !== null
+                ? `${r.br.currency === 'USD' ? '$' : '¥'}${r.br.amount}/${r.br.cycle}`
+                : '待核实';
+              return `<div class="hm-row">
+                <div style="min-width:0;">
+                  <a href="/brands/${esc(r.brandSlug)}/" style="font-weight:800;color:var(--purple-deep);">${esc(r.brandName)}</a>
+                  <span style="font-size:0.8rem;color:var(--text-secondary);"> · ${esc(r.planName)}</span>
+                  <div style="font-size:0.75rem;color:var(--text-muted);">${esc(priceStr)} · ${esc(r.quotaRaw)} · ${esc(r.reason)}</div>
+                </div>
+                <span class="badge ${cls}" style="flex-shrink:0;">${lbl}</span>
+              </div>`;
+            })
+            .join('');
+        } catch (err) {
+          sumEl.textContent = '预览加载失败，请点击右侧按钮进入完整设备匹配器。';
+        }
+      }
+
+      tiles.forEach((tile) => {
+        tile.addEventListener('click', (e) => {
+          e.preventDefault();
+          selectedOs = tile.getAttribute('data-os') || 'windows';
+          tiles.forEach((t) => {
+            const on = t === tile;
+            t.classList.toggle('is-selected', on);
+            t.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          runInlinePreview();
+        });
+      });
+
+      [devSel, cycSel, budSel].forEach((el) => el.addEventListener('change', runInlinePreview));
+      runBtn.addEventListener('click', runInlinePreview);
+      syncFullLink();
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .hero-card {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 24px;
+    align-items: center;
+    padding: 28px 32px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #F5EFFF 0%, #FFFFFF 55%, #F0E7FF 100%);
+    border: 1px solid var(--purple-border);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .hero-h1 {
+    font-size: clamp(1.9rem, 3.2vw, 2.65rem);
+    margin: 0 0 12px;
+    color: var(--purple-deep);
+    font-weight: 900;
+  }
+  .hero-lead {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    margin: 0 0 20px;
+    max-width: 520px;
+  }
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .hero-data-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .hero-data-meta strong {
+    color: var(--purple-deep);
+  }
+  .hero-visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .hero-img {
+    width: 100%;
+    max-width: 480px;
+    border-radius: 22px;
+    object-fit: cover;
+    -webkit-mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 72%, transparent 100%);
+    mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 72%, transparent 100%);
+  }
+
+  .home-dual-grid {
+    display: grid;
+    grid-template-columns: 1.02fr 1fr;
+    gap: 20px;
+    margin-top: 22px;
+  }
+  .device-btn-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .device-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 18px 10px;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--purple-border);
+    border-radius: 18px;
+    color: var(--purple-deep);
+    text-align: center;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .device-tile:hover,
+  .device-tile.is-selected {
+    transform: translateY(-2px);
+    border-color: var(--purple-primary);
+    box-shadow: 0 10px 22px rgba(121, 56, 219, 0.16);
+    color: var(--purple-primary);
+    background: #FBF8FF;
+  }
+  .home-match-controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .hm-ctrl {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--purple-deep);
+  }
+  .hm-ctrl select {
+    padding: 7px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--purple-border);
+    background: #fff;
+    font-size: 0.82rem;
+    color: var(--text-main);
+  }
+  .hm-preview-box {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid var(--purple-border);
+  }
+  .hm-preview-summary {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #F2E9FF;
+  }
+  .hm-preview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hm-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: var(--bg-elevated);
+  }
+  .device-tile strong { font-size: 0.96rem; }
+  .device-tile span { font-size: 0.76rem; color: var(--text-muted); }
+  .device-tile-sm { padding: 12px 8px; }
+  .more-devices {
+    margin-top: 12px;
+    font-size: 0.86rem;
+    color: var(--purple-deep);
+  }
+  .more-devices summary {
+    cursor: pointer;
+    font-weight: 700;
+    padding: 4px 0;
+  }
+
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .quick-tile {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--purple-border);
+    color: var(--text-main);
+    transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+  }
+  .quick-tile:hover {
+    transform: translateY(-2px);
+    background: var(--purple-light);
+    border-color: var(--purple-primary);
+  }
+  .quick-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--purple-primary), var(--purple-deep));
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .quick-tile strong {
+    display: block;
+    font-size: 0.95rem;
+    color: var(--purple-deep);
+    line-height: 1.25;
+  }
+  .quick-tile span:not(.quick-icon) {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+
+  .research-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--text-main);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .research-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card);
+  }
+  .research-card h3 { margin: 2px 0 0; }
+  .research-card p { font-size: 0.88rem; color: var(--text-secondary); margin: 0; flex: 1; }
+  .research-link { font-size: 0.84rem; font-weight: 800; color: var(--purple-primary); }
+
+  @media (max-width: 1080px) {
+    .hero-card { grid-template-columns: 1fr; padding: 24px 22px; }
+    .hero-visual { order: -1; }
+    .hero-img { max-width: 360px; }
+    .home-dual-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .device-btn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .device-tile { padding: 12px 6px; }
+    .quick-grid { grid-template-columns: 1fr; }
+  }
+</style>

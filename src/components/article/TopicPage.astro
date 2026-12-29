@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../brand/Icon.astro';
+import FaqList from './FaqList.astro';
+import type { BreadcrumbItem, FaqItem } from '../../lib/seo/schema';
+import { SITE_CONFIG } from '../../lib/site-config';
+
+export interface SectionBlock {
+  id: string;
+  heading: string;
+  paragraphs?: string[];
+  bullets?: string[];
+  callout?: string;
+}
+
+export interface Props {
+  title: string;
+  h1: string;
+  description: string;
+  lead: string;
+  canonicalPath: string;
+  tier?: string;
+  badgeText?: string;
+  breadcrumbs: BreadcrumbItem[];
+  summaryBox?: string;
+  sections: SectionBlock[];
+  deepHeadings?: { depth: number; slug: string; text: string }[];
+  faqs?: FaqItem[];
+  relatedTool?: { label: string; href: string; desc: string };
+  nextStep?: { label: string; href: string };
+  evidenceNote?: string;
+  modifiedAt?: string;
+  pageType?: string;
+  extraSchemas?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  h1,
+  description,
+  lead,
+  canonicalPath,
+  tier,
+  badgeText = '专题指南',
+  breadcrumbs,
+  summaryBox,
+  sections,
+  deepHeadings = [],
+  faqs = [],
+  relatedTool,
+  nextStep,
+  evidenceNote = `资料更新日期：${SITE_CONFIG.dataUpdatedAt}。本站引用品牌参数均区分商家声明与实测状态，未取得自有授权测试环境前不输出肯定性速度或长期稳定性结论。`,
+  modifiedAt = SITE_CONFIG.siteUpdatedAt,
+  pageType = 'Article',
+  extraSchemas = [],
+} = Astro.props;
+
+const tocItems = [
+  ...sections.map((s) => ({ slug: s.id, text: s.heading })),
+  ...deepHeadings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
+];
+---
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  breadcrumbs={breadcrumbs}
+  faqs={faqs}
+  modifiedAt={modifiedAt}
+  pageType={pageType}
+  extraSchemas={extraSchemas}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+      <span class="badge badge-purple">{badgeText}</span>
+      {tier && <span class="badge badge-yellow">等级 {tier}</span>}
+      <span class="badge badge-neutral">更新于 {modifiedAt}</span>
+    </div>
+    <h1 style="margin-top:0;">{h1}</h1>
+    <p class="lead" style="margin-bottom:0;">{lead}</p>
+    {summaryBox && (
+      <div class="callout callout-info" style="margin:16px 0 0;background:#fff;">
+        <strong>核心结论：</strong>{summaryBox}
+      </div>
+    )}
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">
+      {relatedTool && (
+        <a href={relatedTool.href} class="btn btn-primary" style="padding:9px 16px;font-size:0.88rem;">
+          <Icon name="wrench" size={15} />
+          {relatedTool.label}
+        </a>
+      )}
+      {nextStep && (
+        <a href={nextStep.href} class="btn btn-secondary" style="padding:9px 16px;font-size:0.88rem;">
+          {nextStep.label}
+          <Icon name="arrow" size={15} />
+        </a>
+      )}
+    </div>
+  </section>
+
+  {tocItems.length >= 4 && (
+    <nav class="card" style="margin-top:18px;padding:16px 20px;" aria-label="本页章节目录" data-pagefind-ignore="all">
+      <strong style="font-size:0.88rem;color:var(--purple-deep);display:block;margin-bottom:8px;">本页目录</strong>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;">
+        {tocItems.map((item) => (
+          <a href={`#${item.slug}`} style="font-size:0.82rem;color:var(--text-secondary);padding:4px 9px;border-radius:8px;background:var(--bg-elevated);border:1px solid #F0E6FF;">
+            {item.text}
+          </a>
+        ))}
+      </div>
+    </nav>
+  )}
+
+  <slot name="before-article" />
+
+  <article class="prose-body" style="margin-top:18px;">
+    {sections.map((sec) => (
+      <section id={sec.id}>
+        <h2>{sec.heading}</h2>
+        {(sec.paragraphs ?? []).map((p) => (
+          <p>{p}</p>
+        ))}
+        {sec.bullets && sec.bullets.length > 0 && (
+          <ul>
+            {sec.bullets.map((b) => (
+              <li>{b}</li>
+            ))}
+          </ul>
+        )}
+        {sec.callout && (
+          <div class="callout callout-warn">{sec.callout}</div>
+        )}
+      </section>
+    ))}
+    <slot name="deep" />
+    <slot />
+  </article>
+
+  <slot name="after-article" />
+
+  {faqs.length > 0 && <FaqList faqs={faqs} />}
+
+  <aside class="callout" style="margin-top:20px;font-size:0.84rem;color:var(--text-secondary);" data-pagefind-ignore="all">
+    <strong>证据与口径提示：</strong>{evidenceNote}
+  </aside>
+</BaseLayout>

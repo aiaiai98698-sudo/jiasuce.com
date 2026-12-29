@@ -1,0 +1,37 @@
+---
+import PlatformClientsPage from '../../components/article/PlatformClientsPage.astro';
+import { Content as DeepContent } from '../../content/topics-deep/platform-windows.md';
+---
+<PlatformClientsPage
+  platformKey="windows"
+  title="Windows 机场客户端大全｜Clash Verge Rev、FlClash、v2rayN 对比指南 - 加速测"
+  h1="Windows 机场客户端大全：选型对比、系统代理与排错核对"
+  description="汇总 Windows 平台全部已建档代理客户端与内核（Clash Verge Rev、FlClash、v2rayN、Clash Party、Hiddify、Karing 等），详解系统代理残留与杀软拦截排查。"
+  lead="Windows 是代理客户端生态最成熟的桌面平台，但也最容易遇到系统代理残留、安全软件误删内核和端口冲突。本页按内核与维护状态整理全部适用软件。"
+  summaryBox="Windows 新手与常规办公优先核对 Clash Verge Rev 或 FlClash（Mihomo 内核，YAML 规则直观）；多格式与极客调试可核对 v2rayN（Xray/sing-box/Mihomo 多核）。日常优先系统代理模式，确需终端接管再启用 TUN。"
+  sections={[
+    {
+      id: 'win-selection',
+      heading: 'Windows 主流客户端怎么按需求分工',
+      paragraphs: [
+        '挑选 Windows 代理客户端时，最实用的分类依据不是界面配色，而是<strong>底层内核与订阅格式</strong>。如果你手里的机场订阅主打 Clash YAML 规则分流，基于 Mihomo 内核的 Clash Verge Rev、FlClash、Clash Party 与 Clash Nyanpasu 能够提供最一致的策略组体验；如果你同时持有多份 Base64、sing-box JSON 与传统节点链接，v2rayN 的多核心调度能力会明显减少手动转换的麻烦。',
+        '对于追求手机与 Windows 电脑操作习惯高度统一的跨平台用户，FlClash、Karing 与 Hiddify 提供了近似的跨端界面体验，能显著降低双端配置学习成本。需要强调的是，任何客户端存在 Windows 安装包，都不自动证明所有历史版本都能解析某一机场最新协议，导入前务必核对内核版本。',
+      ],
+    },
+    {
+      id: 'win-pitfalls',
+      heading: 'Windows 桌面端三大高频避坑点',
+      paragraphs: [
+        '第一是<strong>安全软件与防火墙拦截内核</strong>。Windows Defender 或第三方安全管家有时会将刚解压的代理内核进程隔离，表现为图形界面可以正常打开、订阅卡片也能看到，但延迟测速全红且连接日志空白。遇到此现象先检查安全中心保护历史记录，并确认始终从官方仓库发行页核对校验值。',
+        '第二是<strong>异常退出造成系统代理残留</strong>。断电、蓝屏或直接强制结束进程时，客户端可能来不及清理 Windows 注册表里的手动代理端口，结果关闭软件后所有浏览器反而打不开国内网站。只需打开系统设置进入「网络和 Internet → 代理」手动关闭代理开关即可瞬间恢复。',
+        '第三是<strong>服务模式（TUN）与企业 VPN 冲突</strong>。开启 TUN 虚拟网卡前，务必确认电脑未同时开启公司办公 VPN 或其他旧版代理客户端，否则两条默认路由抢占会导致全网失联。',
+      ],
+    },
+  ]}
+  faqs={[
+    { question: 'Windows 上 Clash Verge Rev 和 v2rayN 应该选哪一个？', answer: '如果你只用标准 Clash YAML 订阅并看重规则分流与清爽界面，优先核对 Clash Verge Rev；如果你需要在 Xray、sing-box 与 Mihomo 多核心之间灵活切换或管理大量单节点，v2rayN 更具扩展性。' },
+    { question: 'Windows 退出代理软件后为什么国内网站也打不开了？', answer: '这是典型的系统代理设置残留。进入 Windows「设置 → 网络和 Internet → 代理」，关闭手动代理服务器开关后刷新网页即可恢复直连。' },
+  ]}
+>
+  <DeepContent slot="deep" />
+</PlatformClientsPage>

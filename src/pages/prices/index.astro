@@ -1,0 +1,155 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PriceTableFilter from '../../components/comparison/PriceTableFilter.astro';
+import { BRANDS, PLANS } from '../../lib/data';
+import { hasOneXClaim, computePricePerGb } from '../../lib/brand-peers';
+import { SITE_CONFIG } from '../../lib/site-config';
+
+const brandMap = new Map(BRANDS.map((b) => [b.id, b]));
+const cnyPlans = PLANS.filter((p) => p.branches.some((b) => b.currency === 'CNY') && !p.isHistory && !p.isCustom && !p.hasPriceConflict && !p.hasQuotaConflict);
+const usdPlans = PLANS.filter((p) => p.branches.some((b) => b.currency === 'USD'));
+const conflictPlans = PLANS.filter((p) => p.hasPriceConflict || p.hasQuotaConflict);
+
+// First-payment tier distribution across all 544 branched plans (CNY buckets + USD separated)
+const branchedPlans = PLANS.filter((p) => p.branches.some((b) => b.amount !== null));
+const tierCounts = { le20: 0, t21_50: 0, t51_100: 0, t101_200: 0, gt200: 0, usd: 0 };
+for (const p of branchedPlans) {
+  const cnyAmounts = p.branches.filter((b) => b.currency === 'CNY' && b.amount !== null).map((b) => b.amount as number);
+  if (cnyAmounts.length > 0) {
+    const minCny = Math.min(...cnyAmounts);
+    if (minCny <= 20) tierCounts.le20++;
+    else if (minCny <= 50) tierCounts.t21_50++;
+    else if (minCny <= 100) tierCounts.t51_100++;
+    else if (minCny <= 200) tierCounts.t101_200++;
+    else tierCounts.gt200++;
+  } else if (p.branches.some((b) => b.currency === 'USD' && b.amount !== null)) {
+    tierCounts.usd++;
+  }
+}
+const priceChartBars = [
+  { label: '≤ ¥20 首付（低门槛试错）', count: tierCounts.le20, color: '#7938DB' },
+  { label: '¥21 – ¥50 首付（主流月付）', count: tierCounts.t21_50, color: '#8F55E8' },
+  { label: '¥51 – ¥100 首付（中高阶/轻年付）', count: tierCounts.t51_100, color: '#A575F0' },
+  { label: '¥101 – ¥200 首付（年付/总量包）', count: tierCounts.t101_200, color: '#5F25B8' },
+  { label: '> ¥200 首付（大额年付/定制）', count: tierCounts.gt200, color: '#48158F' },
+  { label: '美元计价 USD（独立币种不混排）', count: tierCounts.usd, color: '#D97706' },
+];
+const maxPriceBar = Math.max(1, ...priceChartBars.map((b) => b.count));
+
+const trueMonthly = cnyPlans
+  .map((p) => ({ plan: p, brand: brandMap.get(p.brandId)!, br: p.branches.find((b) => b.cycle === '月' && b.currency === 'CNY')! }))
+  .filter((x) => x.br && x.br.amount !== null)
+  .sort((a, b) => (a.br.amount ?? 1e9) - (b.br.amount ?? 1e9))
+  .slice(0, 30);
+
+const trafficPacks = cnyPlans
+  .map((p) => ({ plan: p, brand: brandMap.get(p.brandId)!, br: p.branches.find((b) => b.cycle === '次' && b.currency === 'CNY')! }))
+  .filter((x) => x.br && x.br.amount !== null)
+  .sort((a, b) => (a.br.amount ?? 1e9) - (b.br.amount ?? 1e9))
+  .slice(0, 20);
+---
+<BaseLayout
+  title="机场价格与报价分支拆解｜真实月付、折算月均与不限时包 - 加速测"
+  description="基于 79 家品牌 560 条套餐与 716 个报价分支，严格分开人民币与美元、真实月付与年付折算、并冻结价格或流量冲突项。"
+  canonicalPath="/prices/"
+  pageType="CollectionPage"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '机场价格', href: '/prices/' }]}
+>
+  <section class="card-purple">
+    <span class="badge badge-purple">机场价格 · 报价分支视图</span>
+    <h1 style="margin-top:8px;">机场价格：拆开真实月付、折算月均与首付风险</h1>
+    <p class="lead">
+      全部价格来自项目方核实数据库（整理日 {SITE_CONFIG.dataUpdatedAt}）。人民币与美元分开列示；存在价格/流量冲突的 {conflictPlans.length} 条记录已冻结，不参与排序。
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+      <a href="/prices/under-20/" class="btn btn-secondary" style="padding:8px 14px;font-size:0.86rem;">20元内真实月付</a>
+      <a href="/prices/budget/" class="btn btn-secondary" style="padding:8px 14px;font-size:0.86rem;">便宜机场筛选</a>
+      <a href="/prices/monthly/" class="btn btn-secondary" style="padding:8px 14px;font-size:0.86rem;">真实月付机场</a>
+      <a href="/prices/annual-light/" class="btn btn-secondary" style="padding:8px 14px;font-size:0.86rem;">百元内年付轻量</a>
+      <a href="/prices/traffic-packs/" class="btn btn-secondary" style="padding:8px 14px;font-size:0.86rem;">不限时流量包</a>
+      <a href="/prices/high-data/" class="btn btn-secondary" style="padding:8px 14px;font-size:0.86rem;">大流量机场</a>
+      <a href="/prices/usd/" class="btn btn-secondary" style="padding:8px 14px;font-size:0.86rem;">美元计价专题</a>
+      <a href="/prices/gib/" class="btn btn-secondary" style="padding:8px 14px;font-size:0.86rem;">GiB单位核对</a>
+      <a href="/tools/cost/" class="btn btn-primary" style="padding:8px 14px;font-size:0.86rem;">套餐价格计算器</a>
+    </div>
+  </section>
+
+  <section class="grid-4" style="margin-top:18px;">
+    <div class="card" style="padding:16px;"><div style="font-size:0.78rem;color:var(--text-muted);">去重套餐 ID</div><div style="font-size:1.5rem;font-weight:900;color:var(--purple-deep);">{PLANS.length}</div></div>
+    <div class="card" style="padding:16px;"><div style="font-size:0.78rem;color:var(--text-muted);">可拆报价分支</div><div style="font-size:1.5rem;font-weight:900;color:var(--purple-deep);">716</div></div>
+    <div class="card" style="padding:16px;"><div style="font-size:0.78rem;color:var(--text-muted);">美元计价套餐</div><div style="font-size:1.5rem;font-weight:900;color:var(--purple-deep);">{usdPlans.length}</div><div style="font-size:0.74rem;color:var(--text-muted);">不与人民币混排</div></div>
+    <div class="card" style="padding:16px;"><div style="font-size:0.78rem;color:var(--text-muted);">冲突冻结条目</div><div style="font-size:1.5rem;font-weight:900;color:var(--status-warn);">{conflictPlans.length}</div><div style="font-size:0.74rem;color:var(--text-muted);">含 JC-030-P11</div></div>
+  </section>
+
+  <section class="card" style="margin-top:20px;">
+    <h2 style="margin-top:0;">544 条含报价分支套餐首付档位分布图</h2>
+    <p style="font-size:0.86rem;color:var(--text-secondary);">
+      统计口径：取每条含报价分支套餐（共 {branchedPlans.length} 条；另 16 条无标准报价分支记录不计入）的最低人民币首付档位，美元计价套餐独立分栏展示，避免跨币种混算。
+    </p>
+    <figure style="margin:14px 0 0;">
+      <svg viewBox="0 0 760 252" width="760" height="252" role="img" aria-label="544 条含报价分支套餐首付档位分布柱状图" style="width:100%;height:auto;display:block;background:#FCFAFF;border:1px solid #EFE4FF;border-radius:16px;">
+        {priceChartBars.map((bar, idx) => {
+          const y = 18 + idx * 38;
+          const barW = Math.max(6, Math.round((bar.count / maxPriceBar) * 370));
+          const pct = ((bar.count / Math.max(1, branchedPlans.length)) * 100).toFixed(1);
+          return (
+            <g>
+              <text x="16" y={y + 18} font-size="13" fill="#292239" font-weight="600">{bar.label}</text>
+              <rect x="256" y={y + 4} width="370" height="20" rx="10" fill="#F1E8FF" />
+              <rect x="256" y={y + 4} width={barW} height="20" rx="10" fill={bar.color} />
+              <text x="638" y={y + 19} font-size="13" fill="#48158F" font-weight="800">{bar.count} 条 ({pct}%)</text>
+            </g>
+          );
+        })}
+      </svg>
+    </figure>
+  </section>
+
+  <section class="card" style="margin-top:20px;">
+    <h2 style="margin-top:0;">真实月付参考样本（人民币，按月付金额升序前 30 条）</h2>
+    <p style="font-size:0.86rem;color:var(--text-secondary);">以下套餐均明确存在“月”周期报价分支；年付折算月均套餐绝不混入此表。未标注“实测”均代表在售与速率待核。</p>
+    <PriceTableFilter tableId="prices-monthly-tbl" totalCount={trueMonthly.length} />
+    <div class="table-wrap" style="margin-top:12px;">
+      <table id="prices-monthly-tbl">
+        <thead><tr><th>编号 / 品牌</th><th>套餐名</th><th>真实月付</th><th>流量说明</th><th>设备规则</th></tr></thead>
+        <tbody>
+          {trueMonthly.map(({ plan, brand, br }) => (
+            <tr
+              data-search={`${brand.name} ${plan.name} ${plan.planId}`.toLowerCase()}
+              data-price={br.amount ?? ''}
+              data-per-gb={computePricePerGb(br.amount, plan.quotaGb) ?? ''}
+              data-device={brand.deviceRule.status}
+              data-mult-one={hasOneXClaim(brand, plan.quotaRaw) ? '1' : '0'}
+            >
+              <td><a href={`/brands/${brand.slug}/`} style="font-weight:800;">{brand.name}</a><div style="font-size:0.75rem;color:var(--text-muted);">{plan.planId}</div></td>
+              <td>{plan.name}</td>
+              <td><strong>¥{br.amount}/月</strong></td>
+              <td>{plan.quotaRaw}</td>
+              <td><span class="badge badge-neutral">{brand.deviceRule.deviceBindLimit ? `${brand.deviceRule.deviceBindLimit}台` : brand.deviceRule.unlimitedClaim ? '声称不限' : '未注明'}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:20px;">
+    <h2 style="margin-top:0;">不限时 / 按次流量包样本（前 20 条）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>编号 / 品牌</th><th>套餐名</th><th>一次性金额</th><th>流量说明</th></tr></thead>
+        <tbody>
+          {trafficPacks.map(({ plan, brand, br }) => (
+            <tr>
+              <td><a href={`/brands/${brand.slug}/`} style="font-weight:800;">{brand.name}</a><div style="font-size:0.75rem;color:var(--text-muted);">{plan.planId}</div></td>
+              <td>{plan.name}</td>
+              <td><strong>¥{br.amount}/次</strong></td>
+              <td>{plan.quotaRaw}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>

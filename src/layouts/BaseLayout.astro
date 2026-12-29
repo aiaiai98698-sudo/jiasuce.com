@@ -1,0 +1,182 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Topbar from '../components/layout/Topbar.astro';
+import Sidebar from '../components/navigation/Sidebar.astro';
+import Footer from '../components/layout/Footer.astro';
+import { SITE_CONFIG, isBuildIndexable } from '../lib/site-config';
+import {
+  buildOrganizationSchema,
+  buildWebsiteSchema,
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  type BreadcrumbItem,
+  type FaqItem,
+} from '../lib/seo/schema';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  breadcrumbs?: BreadcrumbItem[];
+  faqs?: FaqItem[];
+  extraSchemas?: Record<string, unknown>[];
+  modifiedAt?: string;
+  pageType?: string;
+  searchExclude?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  noindex = false,
+  breadcrumbs = [],
+  faqs = [],
+  extraSchemas = [],
+  modifiedAt = SITE_CONFIG.siteUpdatedAt,
+  pageType = 'WebPage',
+  searchExclude = false,
+} = Astro.props;
+
+const rawPath = canonicalPath ?? Astro.url.pathname;
+const normalizedPath = rawPath === '/' ? '/' : rawPath.endsWith('.html') ? rawPath : rawPath.endsWith('/') ? rawPath : `${rawPath}/`;
+const canonicalUrl = `${SITE_CONFIG.siteUrl}${normalizedPath}`;
+const buildIndexable = isBuildIndexable();
+const robotsContent = buildIndexable && !noindex ? 'index, follow' : 'noindex, nofollow';
+
+const verifyGoogle = process.env.SITE_VERIFY_GOOGLE || '';
+const verifyBing = process.env.SITE_VERIFY_BING || '';
+const verifyBaidu = process.env.SITE_VERIFY_BAIDU || '';
+const verifyShenma = process.env.SITE_VERIFY_SHENMA || '';
+
+const graph: Record<string, unknown>[] = [
+  buildOrganizationSchema(),
+  buildWebsiteSchema(),
+  {
+    '@type': pageType,
+    '@id': `${canonicalUrl}#webpage`,
+    url: canonicalUrl,
+    name: title,
+    description,
+    inLanguage: 'zh-CN',
+    isPartOf: { '@id': `${SITE_CONFIG.siteUrl}/#website` },
+    dateModified: modifiedAt,
+  },
+];
+
+if (breadcrumbs.length > 0) {
+  graph.push(buildBreadcrumbSchema(breadcrumbs));
+}
+if (faqs.length > 0) {
+  graph.push(buildFaqSchema(faqs));
+}
+for (const s of extraSchemas) {
+  graph.push(s);
+}
+
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robotsContent} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="application/rss+xml" title="加速测 JiasuCe 深度指南与研究" href={`${SITE_CONFIG.siteUrl}/rss.xml`} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#7938DB" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="加速测 JiasuCe" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={`${SITE_CONFIG.siteUrl}/images/og-cover.jpg`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    {verifyGoogle && <meta name="google-site-verification" content={verifyGoogle} />}
+    {verifyBing && <meta name="msvalidate.01" content={verifyBing} />}
+    {verifyBaidu && <meta name="baidu-site-verification" content={verifyBaidu} />}
+    {verifyShenma && <meta name="shenma-site-verification" content={verifyShenma} />}
+
+    <script type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body>
+    {!buildIndexable && (
+      <div class="preview-banner" role="status">
+        私有预览模式（noindex，仅限本地核验，未公开发布或提交索引）
+      </div>
+    )}
+
+    <Topbar />
+
+    <div class="app-shell">
+      <Sidebar currentPath={normalizedPath} />
+      <main
+        class="main-content"
+        id="main-content"
+        data-pagefind-body={!searchExclude && !noindex ? '' : undefined}
+        data-pagefind-ignore={searchExclude || noindex ? 'all' : undefined}
+      >
+        {breadcrumbs.length > 1 && (
+          <nav class="breadcrumb" aria-label="面包屑导航" data-pagefind-ignore="all">
+            {breadcrumbs.map((b, i) => (
+              <>
+                {i > 0 && <span aria-hidden="true">/</span>}
+                {i === breadcrumbs.length - 1 ? (
+                  <span aria-current="page" style="color:var(--purple-deep);font-weight:700;">{b.name}</span>
+                ) : (
+                  <a href={b.href}>{b.name}</a>
+                )}
+              </>
+            ))}
+          </nav>
+        )}
+
+        <slot />
+
+        <div data-pagefind-ignore="all">
+          <Footer />
+        </div>
+      </main>
+    </div>
+
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('mobile-menu-toggle');
+        const closeBtn = document.getElementById('mobile-menu-close');
+        const sidebar = document.getElementById('site-sidebar');
+        const backdrop = document.getElementById('drawer-backdrop');
+        if (!btn || !sidebar || !backdrop) return;
+
+        const open = () => {
+          sidebar.classList.add('is-open');
+          backdrop.classList.add('is-open');
+          btn.setAttribute('aria-expanded', 'true');
+          document.body.style.overflow = 'hidden';
+          closeBtn && closeBtn.focus();
+        };
+        const close = () => {
+          sidebar.classList.remove('is-open');
+          backdrop.classList.remove('is-open');
+          btn.setAttribute('aria-expanded', 'false');
+          document.body.style.overflow = '';
+          btn.focus();
+        };
+        btn.addEventListener('click', open);
+        closeBtn && closeBtn.addEventListener('click', close);
+        backdrop.addEventListener('click', close);
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && sidebar.classList.contains('is-open')) close();
+        });
+      })();
+    </script>
+  </body>
+</html>

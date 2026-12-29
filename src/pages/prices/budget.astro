@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/article/FaqList.astro';
+import PriceTableFilter from '../../components/comparison/PriceTableFilter.astro';
+import { BRANDS, PLANS } from '../../lib/data';
+import { hasOneXClaim, computePricePerGb } from '../../lib/brand-peers';
+import { SITE_CONFIG } from '../../lib/site-config';
+
+const brandMap = new Map(BRANDS.map((b) => [b.id, b]));
+const items = PLANS.filter(
+  (p) =>
+    !p.isHistory &&
+    !p.isCustom &&
+    !p.hasPriceConflict &&
+    !p.hasQuotaConflict &&
+    p.branches.some((b) => b.currency === 'CNY' && b.amount !== null && b.amount <= 120 && (b.cycle === '月' || b.cycle === '年' || b.cycle === '次')),
+)
+  .map((p) => ({
+    plan: p,
+    brand: brandMap.get(p.brandId)!,
+    br: [...p.branches].filter((b) => b.currency === 'CNY' && b.amount !== null).sort((a, b) => (a.amount ?? 1e9) - (b.amount ?? 1e9))[0],
+  }))
+  .sort((a, b) => (a.br.amount ?? 1e9) - (b.br.amount ?? 1e9))
+  .slice(0, 40);
+
+const faqs = [
+  {
+    question: '便宜机场按首付排序时，为什么要把月付、年付和按次流量包并列标注周期？',
+    answer: '同样首付 99 元，可能是月付大流量、年付轻量小包或一次性按量包。并列标出付款周期与折算月均，才能防止把不同维度的低价混为一谈。',
+  },
+  {
+    question: '极低首付套餐容易存在哪些隐性成本？',
+    answer: '主要集中在三处：常用优质节点倍率高于 1 倍导致实际容量折半、仅限制 1–2 台设备不支持多端并发、以及自然月一号清零或提前耗尽后较高的手动重置费。',
+  },
+];
+---
+<BaseLayout
+  title="便宜机场筛选｜按真实首付金额排序（≤120元） - 加速测"
+  description="按真实首付金额（人民币）筛选低价套餐，同时明确标注付款周期、折算月均与设备限制，避免低月均高首付误导。"
+  canonicalPath="/prices/budget/"
+  pageType="CollectionPage"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  faqs={faqs}
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '机场价格', href: '/prices/' }, { name: '便宜机场', href: '/prices/budget/' }]}
+>
+  <section class="card-purple">
+    <h1 style="margin-top:0;">便宜机场：先看真实首付金额，再看周期与流量</h1>
+    <p class="lead">按真实首付升序排列前 40 条（不含定制、历史、美元计价及冲突冻结条目）。若只想看严格支持单月购买的低价方案，请前往 <a href="/prices/under-20/">20 元以内真实月付专区</a>。</p>
+  </section>
+  <PriceTableFilter tableId="prices-bud-tbl" totalCount={items.length} />
+  <section class="table-wrap" style="margin-top:14px;">
+    <table id="prices-bud-tbl">
+      <thead><tr><th>编号 / 品牌</th><th>套餐名</th><th>真实首付</th><th>付款周期</th><th>折算月均</th><th>流量原文</th></tr></thead>
+      <tbody>
+        {items.map(({ plan, brand, br }) => (
+          <tr
+            data-search={`${brand.name} ${plan.name} ${plan.planId}`.toLowerCase()}
+            data-price={br.amount ?? ''}
+            data-per-gb={computePricePerGb(br.cycle === '月' ? br.amount : br.equivalentMonthly ?? br.amount, plan.quotaGb) ?? ''}
+            data-device={brand.deviceRule.status}
+            data-mult-one={hasOneXClaim(brand, plan.quotaRaw) ? '1' : '0'}
+          >
+            <td><a href={`/brands/${brand.slug}/`} style="font-weight:800;">{brand.name}</a><div style="font-size:0.75rem;color:var(--text-muted);">{plan.planId}</div></td>
+            <td>{plan.name}</td>
+            <td><strong>¥{br.amount}</strong></td>
+            <td>{br.cycle}</td>
+            <td>{br.cycle === '月' ? `¥${br.amount}（实付）` : br.equivalentMonthly != null ? `¥${br.equivalentMonthly}/月（折算）` : '按次不适用'}</td>
+            <td>{plan.quotaRaw}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+  <article class="prose-body" style="margin-top:18px;">
+    <h2>低预算用户的三步防坑核对法</h2>
+    <p>筛选「便宜机场」时，最容易犯的错误是只看页面上最小的数字却忽略付款周期与真实可用流量。在加速测的筛选逻辑中，我们强制把<strong>真实首付金额</strong>摆在第一位，因为那代表你下单瞬间实际承担的最大资金风险。</p>
+    <p>第一步，如果你只想花十几元先验证自家宽带晚高峰连通性，请直接筛选标注为「月」周期的真实月付档（详见 <a href="/prices/under-20/">20 元内真实月付</a>），不要被 8 元折算月均诱惑去付百元年付。第二步，如果日常每月仅消耗 10–30GB 且不连续使用，先用 <a href="/tools/traffic/">流量倍率计算器</a> 对比小额按次总量包与年付轻量包的年度真实损耗。第三步，点击品牌名进入独立档案页核对设备上限、冲突冻结记录与最新结算页条款，所有数据当前实测状态均为「未实测」。</p>
+  </article>
+  <FaqList title="便宜机场常见问题" faqs={faqs} />
+</BaseLayout>

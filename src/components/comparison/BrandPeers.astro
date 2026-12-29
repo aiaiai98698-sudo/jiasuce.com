@@ -1,0 +1,51 @@
+---
+import { getObjectivePeerBrands } from '../../lib/brand-peers';
+
+export interface Props {
+  brandId: string;
+  brandName: string;
+}
+
+const { brandId, brandName } = Astro.props;
+const peers = getObjectivePeerBrands(brandId, 4);
+---
+{peers.length > 0 && (
+  <section class="card" style="margin-top:20px;" aria-labelledby="peer-brands-heading">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <div>
+        <h2 id="peer-brands-heading" style="margin:0;">与 {brandName} 同条件横向对比推荐（客观数据匹配）</h2>
+        <p style="margin:4px 0 0;font-size:0.84rem;color:var(--text-secondary);">
+          仅依据同计价币种、相近首付档位、同设备规则与周期结构自动匹配 4 家可比品牌，不含任何商业推广权重或实测排名。
+        </p>
+      </div>
+      <a href="/compare/" class="btn btn-secondary" style="padding:7px 13px;font-size:0.82rem;">打开多品牌对比台 →</a>
+    </div>
+
+    <div class="grid-2" style="gap:12px;">
+      {peers.map((peer) => {
+        const sym = peer.currency === 'USD' ? '$' : '¥';
+        return (
+          <a
+            href={`/brands/${peer.brand.slug}/`}
+            style="display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;border:1px solid var(--purple-border);background:var(--bg-elevated);color:var(--text-main);"
+          >
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:1rem;color:var(--purple-deep);">{peer.brand.name}（{peer.brand.id}）</strong>
+              <span class={`badge ${peer.brand.promoGroup ? 'badge-purple' : 'badge-neutral'}`}>
+                {peer.brand.promoGroup ? '推广资料组' : '非推广档案'}
+              </span>
+            </div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">
+              最低首付：{peer.minFirstPay !== null ? <strong>{sym}{peer.minFirstPay}</strong> : '待核实'} · {peer.brand.planCount} 条套餐 · 设备：{peer.deviceLabel}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              {peer.reasons.map((r) => (
+                <span class="badge badge-yellow" style="font-size:0.72rem;">{r}</span>
+              ))}
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+)}

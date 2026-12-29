@@ -1,0 +1,326 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS, PLANS } from '../../lib/data';
+import { deviceStatusLabel } from '../../lib/matching/engine';
+import { SITE_CONFIG } from '../../lib/site-config';
+
+const foundingYears = [...new Set(BRANDS.map((b) => b.foundingYear).filter((y): y is number => y !== null))].sort((a, b) => a - b);
+
+const DEDICATED_PAGES: Record<string, string> = Object.fromEntries(
+  BRANDS.map((b) => [b.id, `/brands/${b.slug}/`]),
+);
+---
+<BaseLayout
+  title="机场导航（79家品牌档案与全量套餐展开查询） - 加速测 JiasuCe"
+  description="收录 79 家经项目方核实授权的机场品牌实体档案（推广资料 34 家、非推广档案 45 家），支持按开业年份、设备限制状态、月付支持筛选及弹窗查看全量 560 条套餐记录。"
+  canonicalPath="/airports/"
+  pageType="CollectionPage"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '机场导航', href: '/airports/' }]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <span class="badge badge-purple">机场导航 · 全量实体登记</span>
+      <span class="badge badge-neutral">共 {BRANDS.length} 家品牌 / {PLANS.length} 条套餐</span>
+      <span class="badge badge-neutral">更新于 {SITE_CONFIG.dataUpdatedAt}</span>
+    </div>
+    <h1 style="margin-top:0;">机场导航：79 家授权品牌档案与条件筛选</h1>
+    <p class="lead">
+      所有 79 家授权品牌按原始编号（JC-001 至 JC-079）中立展示，不按价格或商业合作改序。点击任意行的「展开套餐」即可查看该品牌的完整原始套餐行与冲突标注。
+    </p>
+    <div class="field-grid" style="margin-top:16px;">
+      <div class="field">
+        <label for="air-search">关键词筛选（名称/编号/研究方向）</label>
+        <input id="air-search" type="search" placeholder="如：光速云、JC-030、魔戒、JustMySocks…" />
+      </div>
+      <div class="field">
+        <label for="air-device">设备限制状态</label>
+        <select id="air-device">
+          <option value="all">全部状态</option>
+          <option value="device_limited">明确设备上限（16 家）</option>
+          <option value="unlimited_claim">商家声称不限（27 家）</option>
+          <option value="unknown">未注明（35 家）</option>
+          <option value="conflict">资料冲突冻结（1 家）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="air-year">记载年份筛选（老牌机场线索）</label>
+        <select id="air-year">
+          <option value="all">全部年份</option>
+          <option value="old_2021">2021 年及更早记载</option>
+          {foundingYears.map((y) => (
+            <option value={String(y)}>{y} 年记载</option>
+          ))}
+        </select>
+      </div>
+      <div class="field">
+        <label for="air-cycle">套餐周期线索</label>
+        <select id="air-cycle">
+          <option value="all">全部</option>
+          <option value="monthly">存在含月付分支的套餐</option>
+          <option value="no_monthly">未见月付分支</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px;">
+      <span id="air-count" style="font-size:0.86rem;color:var(--text-secondary);">显示全部 {BRANDS.length} 家品牌</span>
+      <button type="button" id="air-reset" class="btn btn-secondary" style="padding:6px 14px;font-size:0.82rem;">重置筛选</button>
+    </div>
+  </section>
+
+  <section class="table-wrap" style="margin-top:18px;">
+    <table id="air-table">
+      <thead>
+        <tr>
+          <th>编号</th>
+          <th>品牌名称</th>
+          <th>资料性质</th>
+          <th>记载年份</th>
+          <th>套餐数</th>
+          <th>设备规则（商家资料）</th>
+          <th>研究方向</th>
+          <th>套餐明细 / 专页</th>
+        </tr>
+      </thead>
+      <tbody>
+        {BRANDS.map((b) => {
+          const dUrl = DEDICATED_PAGES[b.id];
+          return (
+            <tr
+              data-search={`${b.id} ${b.name} ${b.slug} ${b.researchAngle}`.toLowerCase()}
+              data-device={b.deviceRule.status}
+              data-year={b.foundingYear ?? 'none'}
+              data-monthly={b.hasMonthlyPlan ? 'monthly' : 'no_monthly'}
+            >
+              <td style="font-family:var(--font-mono);font-size:0.82rem;">{b.id}</td>
+              <td>
+                {dUrl ? (
+                  <a href={dUrl} style="font-weight:800;">{b.name}</a>
+                ) : (
+                  <strong>{b.name}</strong>
+                )}
+                {b.saleStatus === 'historical_only' && (
+                  <span class="badge badge-warn" style="margin-left:6px;">仅历史</span>
+                )}
+              </td>
+              <td>
+                {b.promoGroup ? (
+                  <span class="badge badge-purple">推广资料组</span>
+                ) : (
+                  <span class="badge badge-neutral">非推广档案</span>
+                )}
+              </td>
+              <td>
+                {b.foundingYearConflict ? (
+                  <span class="badge badge-warn">年份冲突</span>
+                ) : b.foundingYear ? (
+                  <span>{b.foundingYear}</span>
+                ) : (
+                  <span style="color:var(--text-muted);">未注明</span>
+                )}
+              </td>
+              <td>{b.planCount}</td>
+              <td>
+                <span class={`badge ${b.deviceRule.status === 'device_limited' ? 'badge-purple' : b.deviceRule.status === 'conflict' ? 'badge-bad' : b.deviceRule.status === 'unlimited_claim' ? 'badge-warn' : 'badge-neutral'}`}>
+                  {deviceStatusLabel(b.deviceRule.status)}
+                </span>
+                {b.deviceRule.deviceBindLimit !== null && (
+                  <span style="font-size:0.78rem;color:var(--text-secondary);margin-left:4px;">{b.deviceRule.deviceBindLimit}台</span>
+                )}
+              </td>
+              <td style="font-size:0.84rem;color:var(--text-secondary);">{b.researchAngle}</td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="badge badge-purple air-open-btn" data-bid={b.id} style="border:none;cursor:pointer;padding:5px 10px;">
+                  展开套餐
+                </button>
+                {dUrl && (
+                  <a href={dUrl} class="badge badge-yellow" style="margin-left:4px;">档案页 →</a>
+                )}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Accessible Brand Detail Modal (shows ALL 560 real plans without generating 79 fake reviews) -->
+  <div id="air-modal" class="air-modal" role="dialog" aria-modal="true" aria-labelledby="air-modal-title" hidden>
+    <div class="air-modal-backdrop" id="air-modal-backdrop"></div>
+    <div class="air-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;">
+        <div>
+          <span id="air-modal-id" class="badge badge-purple"></span>
+          <h2 id="air-modal-title" style="margin:6px 0 0;font-size:1.35rem;"></h2>
+        </div>
+        <button type="button" id="air-modal-close" class="btn btn-secondary" style="padding:6px 12px;font-size:0.84rem;" aria-label="关闭弹窗">关闭 ✕</button>
+      </div>
+      <div id="air-modal-body"></div>
+    </div>
+  </div>
+
+  <p style="font-size:0.82rem;color:var(--text-muted);margin-top:10px;">
+    注：年份仅为项目方汇总资料记载（非工商核验或持续运营证明）。JC-014 存在 2022/2023 年份冲突已标注冻结；JC-035 至 JC-079 强制为非推广中立档案，永不补充推广链接。全部实测状态当前为“未实测”。
+  </p>
+
+  <script is:inline>
+    (() => {
+      const q = document.getElementById('air-search');
+      const dev = document.getElementById('air-device');
+      const yr = document.getElementById('air-year');
+      const cyc = document.getElementById('air-cycle');
+      const cnt = document.getElementById('air-count');
+      const reset = document.getElementById('air-reset');
+      const rows = Array.from(document.querySelectorAll('#air-table tbody tr'));
+      let drawerDataPromise = null;
+
+      function loadDrawerData() {
+        if (!drawerDataPromise) {
+          drawerDataPromise = fetch('/data/airports-drawer.json')
+            .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .catch(() => ({}));
+        }
+        return drawerDataPromise;
+      }
+
+      function filter() {
+        const kw = (q.value || '').trim().toLowerCase();
+        const dv = dev.value;
+        const yv = yr.value;
+        const cv = cyc.value;
+        let shown = 0;
+        for (const r of rows) {
+          const okKw = !kw || (r.dataset.search || '').includes(kw);
+          const okDev = dv === 'all' || r.dataset.device === dv;
+          const okCyc = cv === 'all' || r.dataset.monthly === cv;
+          let okYr = true;
+          if (yv === 'old_2021') {
+            const num = Number(r.dataset.year);
+            okYr = Number.isFinite(num) && num > 0 && num <= 2021;
+          } else if (yv !== 'all') {
+            okYr = r.dataset.year === yv;
+          }
+          const visible = okKw && okDev && okYr && okCyc;
+          r.style.display = visible ? '' : 'none';
+          if (visible) shown++;
+        }
+        cnt.textContent = shown === 0 ? '未找到匹配的品牌，请放宽筛选条件。' : `当前显示 ${shown} / ${rows.length} 家品牌`;
+      }
+
+      [q, dev, yr, cyc].forEach((el) => el && el.addEventListener('input', filter));
+      [dev, yr, cyc].forEach((el) => el && el.addEventListener('change', filter));
+      reset && reset.addEventListener('click', () => {
+        q.value = ''; dev.value = 'all'; yr.value = 'all'; cyc.value = 'all'; filter();
+      });
+
+      const modal = document.getElementById('air-modal');
+      const mId = document.getElementById('air-modal-id');
+      const mTitle = document.getElementById('air-modal-title');
+      const mBody = document.getElementById('air-modal-body');
+      const mClose = document.getElementById('air-modal-close');
+      const mBackdrop = document.getElementById('air-modal-backdrop');
+      let lastFocus = null;
+
+      function esc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      async function openModal(bid) {
+        lastFocus = document.activeElement;
+        mId.textContent = `${bid} · 加载中`;
+        mTitle.textContent = '正在加载套餐明细…';
+        mBody.innerHTML = `<div class="callout">正在按需拉取该品牌的完整套餐与冲突标注…</div>`;
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        mClose.focus();
+
+        const data = await loadDrawerData();
+        const b = data[bid];
+        if (!b) {
+          mTitle.textContent = '未找到该品牌明细';
+          mBody.innerHTML = `<div class="callout callout-warn">暂无法加载该品牌数据，请直接访问其独立档案页或刷新重试。</div>`;
+          return;
+        }
+        mId.textContent = `${b.id} · ${b.promoGroup ? '推广资料组' : '非推广中立档案'} · ${b.saleStatus}`;
+        mTitle.textContent = b.name;
+        const planRows = b.plans.map((p) => {
+          const flags = [];
+          if (p.hasPriceConflict || p.hasQuotaConflict) flags.push('<span class="badge badge-bad">冲突冻结</span>');
+          if (p.isCustom) flags.push('<span class="badge badge-warn">定制/展示</span>');
+          if (p.isHistory) flags.push('<span class="badge badge-neutral">历史存档</span>');
+          return `<tr>
+            <td style="font-family:var(--font-mono);font-size:0.78rem;">${esc(p.planId)}</td>
+            <td><strong>${esc(p.name)}</strong> ${flags.join(' ')}</td>
+            <td>${esc(p.priceRaw)}</td>
+            <td>${esc(p.quotaRaw)}${p.conflictNote ? `<div style="font-size:0.76rem;color:var(--status-bad);margin-top:2px;">${esc(p.conflictNote)}</div>` : ''}</td>
+          </tr>`;
+        }).join('');
+        mBody.innerHTML = `
+          <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:10px;">${esc(b.summary)}</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px;font-size:0.84rem;">
+            <div style="padding:10px;background:var(--bg-elevated);border-radius:10px;"><strong>记载年份：</strong>${esc(b.foundingYear)}</div>
+            <div style="padding:10px;background:var(--bg-elevated);border-radius:10px;"><strong>设备规则：</strong>${esc(b.deviceText)}</div>
+            <div style="padding:10px;background:var(--bg-elevated);border-radius:10px;"><strong>线路声明：</strong>${esc(b.routeClaim)}</div>
+            <div style="padding:10px;background:var(--bg-elevated);border-radius:10px;"><strong>地区声明：</strong>${esc(b.regionClaim)}</div>
+          </div>
+          <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+            <table>
+              <thead><tr><th>编号</th><th>套餐原名</th><th>价格与周期原文</th><th>流量原文与核对</th></tr></thead>
+              <tbody>${planRows}</tbody>
+            </table>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px;font-size:0.8rem;color:var(--text-muted);">
+            <span>数据来源：项目方核实数据库 V4.1.1（整理日 2026-12-27），不含任何实测性能或实时在售承诺。</span>
+            ${b.dedicatedUrl ? `<a href="${esc(b.dedicatedUrl)}" class="btn btn-primary" style="padding:7px 14px;font-size:0.82rem;">打开独立研究案例页 →</a>` : ''}
+          </div>
+        `;
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        mClose.focus();
+      }
+      function closeModal() {
+        modal.hidden = true;
+        document.body.style.overflow = '';
+        if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+      }
+      document.querySelectorAll('.air-open-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openModal(btn.getAttribute('data-bid')));
+      });
+      mClose.addEventListener('click', closeModal);
+      mBackdrop.addEventListener('click', closeModal);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.hidden) closeModal();
+      });
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .air-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .air-modal[hidden] { display: none; }
+  .air-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(41, 34, 57, 0.5);
+    backdrop-filter: blur(4px);
+  }
+  .air-modal-card {
+    position: relative;
+    z-index: 1;
+    width: min(920px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--purple-border);
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: var(--shadow-pop);
+  }
+</style>

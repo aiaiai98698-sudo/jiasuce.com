@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/article/FaqList.astro';
+import { BRANDS, PLANS } from '../../lib/data';
+import { SITE_CONFIG } from '../../lib/site-config';
+import { Content as DeepConflicts } from '../../content/topics-deep/research-conflicts.md';
+
+const brandMap = new Map(BRANDS.map((b) => [b.id, b]));
+const conflictPlans = PLANS.filter((p) => p.hasPriceConflict || p.hasQuotaConflict);
+const priceConflictCount = PLANS.filter((p) => p.hasPriceConflict).length;
+const quotaConflictCount = PLANS.filter((p) => p.hasQuotaConflict).length;
+
+const faqs = [
+  {
+    question: '冲突冻结条目占比能代表整个机场行业的错误率吗？',
+    answer: '不能。本页检出比例仅反映本版授权数据库样本（560 条原始表行）内通过规则检测到的卡片与详情口径分歧率，不外推为行业整体错误率。',
+  },
+  {
+    question: '发现某个套餐在本页显示“冲突冻结”后，读者该怎么做？',
+    answer: '在下单前务必以商家最新结算页实际显示的扣款金额、流量额度及工单确认为准；加速测在获得新可核实证据前，不挑取任意一侧数字参与性价比排序。',
+  },
+];
+---
+<BaseLayout
+  title="研究专题 R06：机场套餐价格与流量双值冲突全量审计报告 - 加速测"
+  description={`全量公示 560 条套餐中自动化检出并冻结的 ${conflictPlans.length} 条价格或流量双值冲突记录（含环球梯 JC-030-P11 650GB/1000GB），杜绝误导排序。`}
+  canonicalPath="/research/conflicts/"
+  pageType="Article"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  faqs={faqs}
+  extraSchemas={[{
+    '@type': 'Dataset',
+    name: '加速测套餐双值冲突冻结审计数据集',
+    description: `基于 560 条去重套餐记录检出的 ${conflictPlans.length} 条冲突冻结条目。`,
+    dateModified: SITE_CONFIG.dataUpdatedAt,
+    isAccessibleForFree: true,
+  }]}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '原创研究', href: '/research/' },
+    { name: '套餐双值冲突审计', href: '/research/conflicts/' },
+  ]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+      <span class="badge badge-bad">研究专题 R06 · 冲突已冻结</span>
+      <span class="badge badge-purple">共检出 {conflictPlans.length} 条冲突套餐</span>
+    </div>
+    <h1 style="margin-top:0;">套餐价格与流量双值冲突全量审计报告</h1>
+    <p class="lead">
+      在 560 条去重套餐中，系统共检出价格冲突/补差/待核 {priceConflictCount} 条、流量双值冲突 {quotaConflictCount} 条（合并去重共 {conflictPlans.length} 条）。所有条目均已在匹配器与价格排行中冻结。
+    </p>
+  </section>
+
+  <section class="table-wrap" style="margin-top:18px;">
+    <table>
+      <thead>
+        <tr>
+          <th>套餐编号 / 品牌</th>
+          <th>套餐原名</th>
+          <th>冲突类型</th>
+          <th>价格原文</th>
+          <th>流量原文与冻结说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        {conflictPlans.map((p) => {
+          const b = brandMap.get(p.brandId)!;
+          return (
+            <tr>
+              <td>
+                <a href={`/brands/${b.slug}/`} style="font-weight:800;">{b.name}</a>
+                <div style="font-size:0.74rem;color:var(--text-muted);">{p.planId}</div>
+              </td>
+              <td><strong>{p.name}</strong></td>
+              <td>
+                {p.hasPriceConflict && <span class="badge badge-bad" style="margin-right:4px;">价格冲突</span>}
+                {p.hasQuotaConflict && <span class="badge badge-warn">流量冲突</span>}
+              </td>
+              <td>{p.priceRaw}</td>
+              <td>
+                {p.quotaRaw}
+                {p.conflictNote && <div style="font-size:0.78rem;color:var(--status-bad);margin-top:2px;">{p.conflictNote}</div>}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </section>
+
+  <article class="prose-body" style="margin-top:18px;">
+    <h2>为什么宁可冻结“留白”，也不挑一个更好看的数字排名？</h2>
+    <p>很多比价站面对“卡片写 1000GB、详情写 650GB”（典型案例如 <a href="/brands/huanqiuti/">环球梯 JC-030-P11</a>）或“卡片写 168 元、详情写 680 元”（如 <a href="/brands/jilianyun/">极连云 JC-007</a>）时，习惯直接挑取更便宜或更大容量的数字塞进性价比榜单。这会直接诱发消费者的预期落差与售后纠纷。</p>
+    <p>加速测在数据管线（<code>scripts/import_data.py</code>）与校验门禁（<code>scripts/data-validate.mjs</code>）中将此类双值冲突全部固化为不可绕过的冻结规则：有效数值置为 <code>null</code>、匹配器输出 <code>UNKNOWN</code>、价格榜与容量榜一律排除。更完整的下单前五步自检请阅读 <a href="/articles/airport-price-conflict-audit/">如何识破卡片与详情不一致指南</a>。</p>
+    <DeepConflicts />
+  </article>
+
+  <FaqList title="冲突冻结审计常见问题" faqs={faqs} />
+</BaseLayout>

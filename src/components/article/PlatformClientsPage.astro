@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from './FaqList.astro';
+import { CLIENTS, formatPlatformZh, maintenanceLabelZh } from '../../lib/data';
+import { SITE_CONFIG } from '../../lib/site-config';
+import type { FaqItem } from '../../lib/seo/schema';
+
+export interface Props {
+  platformKey: 'windows' | 'macos' | 'android' | 'ios' | 'linux' | 'router';
+  title: string;
+  h1: string;
+  description: string;
+  lead: string;
+  summaryBox: string;
+  sections: { id: string; heading: string; paragraphs: string[]; bullets?: string[] }[];
+  faqs: FaqItem[];
+}
+
+const { platformKey, title, h1, description, lead, summaryBox, sections, faqs } = Astro.props;
+const matched = CLIENTS.filter((c) => c.platforms.includes(platformKey));
+const platName = formatPlatformZh(platformKey);
+const canonicalPath = `/clients/${platformKey}/`;
+
+const itemListSchema = {
+  '@type': 'ItemList',
+  name: `${platName} 代理客户端清单`,
+  numberOfItems: matched.length,
+  itemListElement: matched.map((c, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: c.name,
+    url: `${SITE_CONFIG.siteUrl}${c.url}`,
+  })),
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  pageType="CollectionPage"
+  modifiedAt={SITE_CONFIG.siteUpdatedAt}
+  faqs={faqs}
+  extraSchemas={[itemListSchema]}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '客户端大全', href: '/clients/' },
+    { name: `${platName} 客户端`, href: canonicalPath },
+  ]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <span class="badge badge-purple">平台专题 · {platName}</span>
+      <span class="badge badge-yellow">收录 {matched.length} 款客户端 / 内核</span>
+      <span class="badge badge-neutral">更新于 {SITE_CONFIG.siteUpdatedAt}</span>
+    </div>
+    <h1 style="margin-top:0;">{h1}</h1>
+    <p class="lead">{lead}</p>
+    <div class="callout callout-info" style="background:#fff;margin-top:14px;">
+      <strong>核心结论：</strong>{summaryBox}
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+      {(['windows', 'macos', 'android', 'ios', 'linux', 'router'] as const).map((k) => (
+        <a
+          href={`/clients/${k}/`}
+          class={`badge ${k === platformKey ? 'badge-yellow' : 'badge-purple'}`}
+          style="padding:6px 12px;font-size:0.82rem;"
+        >
+          {formatPlatformZh(k)}
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:18px;">
+    <h2 style="margin-top:0;">{platName} 已收录客户端矩阵（{matched.length} 款）</h2>
+    <p style="font-size:0.86rem;color:var(--text-secondary);">
+      以下软件清单源自客户端知识库 V4.1，区分维护状态与核心内核。本站不直接分发第三方安装包，请前往对应详情页核对官方项目来源与排错步骤。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>客户端</th>
+            <th>核心内核</th>
+            <th>支持格式</th>
+            <th>维护状态</th>
+            <th>典型排查问题</th>
+          </tr>
+        </thead>
+        <tbody>
+          {matched.map((c) => (
+            <tr>
+              <td><a href={c.url} style="font-weight:800;">{c.name}</a></td>
+              <td>{c.cores.join(' / ')}</td>
+              <td>{c.formats.join('、')}</td>
+              <td>
+                <span class={`badge ${c.maintenanceStatus === 'maintained' ? 'badge-ok' : 'badge-warn'}`}>
+                  {maintenanceLabelZh(c.maintenanceStatus)}
+                </span>
+              </td>
+              <td style="font-size:0.84rem;color:var(--text-secondary);">{c.primaryQuestion}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <article class="prose-body" style="margin-top:18px;">
+    {sections.map((sec) => (
+      <section id={sec.id}>
+        <h2>{sec.heading}</h2>
+        {sec.paragraphs.map((p) => <p set:html={p} />)}
+        {sec.bullets && (
+          <ul>
+            {sec.bullets.map((b) => <li set:html={b} />)}
+          </ul>
+        )}
+      </section>
+    ))}
+    <slot name="deep" />
+  </article>
+
+  <FaqList title={`${platName} 客户端常见问题`} faqs={faqs} />
+</BaseLayout>

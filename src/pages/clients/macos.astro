@@ -1,0 +1,36 @@
+---
+import PlatformClientsPage from '../../components/article/PlatformClientsPage.astro';
+import { Content as DeepContent } from '../../content/topics-deep/platform-macos.md';
+---
+<PlatformClientsPage
+  platformKey="macos"
+  title="macOS 机场客户端大全｜MacBook 苹果芯片适配与软件对比 - 加速测"
+  h1="macOS / Mac 机场客户端大全：ARM64 架构适配与权限配置"
+  description="覆盖 macOS 平台活跃维护的开源与商业客户端（Clash Verge Rev、FlClash、Stash、Surge、Karing 等），拆解苹果芯片安装包区分与辅助服务授权。"
+  lead="Mac 用户在配置代理软件时，核心注意点在于严格区分 Apple Silicon 与 Intel 架构安装包，以及系统升级后重新授予网络扩展权限。"
+  summaryBox="免费开源方案优先核对 Clash Verge Rev、FlClash 与 Karing；已在苹果生态购入专业工具的用户可核对 Stash、Surge 或 Loon。下载前务必确认 ARM64（M 系列芯片）与 x64 版本不混用。"
+  sections={[
+    {
+      id: 'mac-arch',
+      heading: 'Apple Silicon（M 系列）与 Intel 芯片的安装包核对',
+      paragraphs: [
+        '在官方代码仓库的发布页面中，macOS 安装包通常会分别提供 <code>aarch64 / arm64</code>（适用于 M1/M2/M3/M4 系列苹果芯片）与 <code>x64 / x86_64</code>（适用于旧款 Intel 处理器 Mac）两个版本。下载了错误架构可能导致无法打开、转译耗电增加或内核拉起失败。',
+        '如果遇到 macOS 提示“无法验证开发者”或“文件已损坏”，不要盲目关闭全局系统安全保护，应首先核实下载来源确属官方发布页并核对发行说明中的签名状态。',
+      ],
+    },
+    {
+      id: 'mac-net',
+      heading: 'macOS 系统升级与多网络接口使用要点',
+      paragraphs: [
+        '每逢 macOS 大版本更新，系统网络扩展和辅助守护进程的权限策略可能收紧。若升级后系统代理正常但 TUN 增强模式无法开启，通常只需在客户端内重新卸载并安装辅助服务，或在「系统设置 → 隐私与安全性」中重新放行对应网络扩展。',
+        '经常在办公室接扩展坞网线、回家连 Wi-Fi 的 MacBook 用户，建议在「网络 → 设定服务顺序」中明确主接口优先级，并优先使用规则模式确保国内办公协作软件与局域网隔空投送不受干扰。',
+      ],
+    },
+  ]}
+  faqs={[
+    { question: 'Mac 电脑上需要花钱买商业代理软件吗？', answer: '不是必须的。Clash Verge Rev、FlClash、Karing 与 Hiddify 等均提供可核验的免费开源版本，足以满足绝大多数网页、办公与分流需求；只有在需要深度抓包脚本、高度定制网络策略或跨苹果设备同步时，再单独评估 Stash、Surge 等商业工具。' },
+    { question: 'macOS 升级系统后 TUN 模式打不开怎么办？', answer: '先切回常规系统代理保障日常联网，随后检查客户端是否发布了适配新版 macOS 的更新，并按官方说明重新授权系统网络扩展或辅助服务。' },
+  ]}
+>
+  <DeepContent slot="deep" />
+</PlatformClientsPage>

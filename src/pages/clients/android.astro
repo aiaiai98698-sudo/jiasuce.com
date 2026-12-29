@@ -1,0 +1,35 @@
+---
+import PlatformClientsPage from '../../components/article/PlatformClientsPage.astro';
+import { Content as DeepContent } from '../../content/topics-deep/platform-android.md';
+---
+<PlatformClientsPage
+  platformKey="android"
+  title="Android 安卓机场客户端大全｜FlClash、Clash Mi、v2rayNG 指南 - 加速测"
+  h1="Android 安卓机场客户端大全：省电防杀后台与格式选型"
+  description="整理 Android 平台活跃代理客户端（FlClash、Clash Mi、v2rayNG、Hiddify、Karing 等），提供电池白名单防断流与 ARM64 安装包核对清单。"
+  lead="安卓生态软件选择最丰富，但国产定制系统的后台省电机制也最容易导致锁屏断流。选对客户端后做好两项系统权限配置，流畅度会提升一个台阶。"
+  summaryBox="Mihomo / Clash YAML 用户优先核对 FlClash 与 Clash Mi；轻量 V2Ray/Base64 用户核对 v2rayNG；多格式通吃可核对 Karing 与 Hiddify。装完务必关闭电池优化并开启规则模式。"
+  sections={[
+    {
+      id: 'android-keepalive',
+      heading: '安卓不掉线的关键：电池无限制与自启动白名单',
+      paragraphs: [
+        '安卓用户最常抱怨的不是连不上，而是「熄屏放兜里十分钟，掏出来开关明明开着却彻底没网」。这绝大多数是因为系统省电调度冻结了后台代理核心进程。安装好官方客户端后，进入手机「应用管理 → 电池」选择<strong>无限制（不优化）</strong>，开启自启动并在最近任务卡片下拉加锁，即可解决绝大多数假死断流。',
+        '同时留意 APK 架构：近五年绝大多数安卓手机均使用 <code>arm64-v8a</code>，下载单架构包体积更小；切勿使用聊天群来历不明的整合包或魔改版。',
+      ],
+    },
+    {
+      id: 'android-roaming',
+      heading: '5G 与 Wi-Fi 频繁切换时的实操技巧',
+      paragraphs: [
+        '通勤进出地铁或电梯导致网络接口剧烈变化时，旧连接池可能短暂卡死。除了在客户端中开启「网络变化自动重置连接」外，开启规则模式避免国内短视频与系统应用商店走代理，能同时大幅降低发热耗电与月流量消耗。',
+      ],
+    },
+  ]}
+  faqs={[
+    { question: '安卓手机用 FlClash 还是 v2rayNG 更好？', answer: '如果你的机场主打 Clash YAML 规则分流，且希望手机与电脑保持一致规则逻辑，优先核对 FlClash 或 Clash Mi；如果你的订阅是 Base64 节点列表且追求极简轻量低内存占用，v2rayNG 是长期稳健的选择。' },
+    { question: '安卓手机开代理为什么耗电特别快？', answer: '通常是因为误开了全局代理导致所有国产 App 与后台推送都走加密转发，或者开启了高频自动延迟测速。切换为规则模式并关闭持续日志即可显著省电。' },
+  ]}
+>
+  <DeepContent slot="deep" />
+</PlatformClientsPage>

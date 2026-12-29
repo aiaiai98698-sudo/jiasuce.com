@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/article/FaqList.astro';
+import PriceTableFilter from '../../components/comparison/PriceTableFilter.astro';
+import { BRANDS, PLANS } from '../../lib/data';
+import { hasOneXClaim, computePricePerGb } from '../../lib/brand-peers';
+import { SITE_CONFIG } from '../../lib/site-config';
+
+const brandMap = new Map(BRANDS.map((b) => [b.id, b]));
+const gibPlans = PLANS.filter((p) => p.quotaUnit === 'GIB' || p.quotaUnit === 'TIB' || /GiB|TiB/i.test(p.quotaRaw));
+const gibBrands = [...new Set(gibPlans.map((p) => p.brandId))].map((id) => brandMap.get(id)!).filter(Boolean);
+
+const faqs = [
+  {
+    question: '1 GiB 和 1 GB 到底相差多少？',
+    answer: '按国际电工委员会（IEC）二进制标准，1 GiB = 1024^3 字节 = 1.073741824 GB（十进制），大约多出 7.37%。例如 1000 GiB 约等于 1073.74 GB。',
+  },
+  {
+    question: '套餐原文只写着“100G”时，本站会自动把它当成 GiB 还是 GB？',
+    answer: '都不会擅自篡改原文。加速测保留原始标注文字，仅对原文明确写作 GiB / TiB 的记录执行精确二进制换算提示。',
+  },
+];
+---
+<BaseLayout
+  title="GiB 二进制单位机场套餐核对（R08容量单位研究） - 加速测"
+  description={`汇总数据库中明确使用 GiB / TiB 二进制流量单位的 ${gibPlans.length} 条套餐记录，精确换算 1 GiB = 1.073741824 GB 供大流量比价参考。`}
+  canonicalPath="/prices/gib/"
+  pageType="CollectionPage"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  faqs={faqs}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '机场价格', href: '/prices/' },
+    { name: 'GiB 二进制流量单位核对', href: '/prices/gib/' },
+  ]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+      <span class="badge badge-purple">研究专题 R08 · 容量单位口径</span>
+      <span class="badge badge-yellow">1 GiB = 1.073741824 GB</span>
+    </div>
+    <h1 style="margin-top:0;">GiB 二进制单位机场套餐核对（精确换算视图）</h1>
+    <p class="lead">
+      本库明确标注 GiB / TiB 单位的套餐共 {gibPlans.length} 条（涉及 {gibBrands.map((b) => `${b.name} ${b.id}`).join('、')}）。在大流量档位横向对比时，约 7.37% 的单位差异不可忽视。
+    </p>
+  </section>
+
+  <PriceTableFilter tableId="prices-gib-tbl" totalCount={gibPlans.length} />
+
+  <section class="table-wrap" style="margin-top:14px;">
+    <table id="prices-gib-tbl">
+      <thead>
+        <tr>
+          <th>品牌 / 编号</th>
+          <th>套餐原名</th>
+          <th>价格原文</th>
+          <th>原始流量标注</th>
+          <th>十进制 GB 折算参考</th>
+        </tr>
+      </thead>
+      <tbody>
+        {gibPlans.map((p) => {
+          const b = brandMap.get(p.brandId)!;
+          const firstBr = p.branches[0];
+          return (
+            <tr
+              data-search={`${b.name} ${p.name} ${p.planId}`.toLowerCase()}
+              data-price={firstBr?.amount ?? ''}
+              data-per-gb={computePricePerGb(firstBr?.amount ?? null, p.quotaGb) ?? ''}
+              data-device={b.deviceRule.status}
+              data-mult-one={hasOneXClaim(b, p.quotaRaw) ? '1' : '0'}
+            >
+              <td>
+                <a href={`/brands/${b.slug}/`} style="font-weight:800;">{b.name}</a>
+                <div style="font-size:0.74rem;color:var(--text-muted);">{p.planId}</div>
+              </td>
+              <td>{p.name}</td>
+              <td>{p.priceRaw}</td>
+              <td><strong>{p.quotaRaw}</strong></td>
+              <td>{p.quotaGb !== null ? `约 ${p.quotaGb} GB` : '需人工核对'}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </section>
+
+  <article class="prose-body" style="margin-top:18px;">
+    <h2>为什么大流量用户必须分清 GB 与 GiB？</h2>
+    <p>当你比较 50GB 小包时，7.37% 的差异不过 3.68GB；但一旦进入 500GB、1TB 乃至更高的大流量档位，1000 GiB 与 1000 GB 之间就相差了超过 <strong>73.7 GB</strong>，相当于多出一整个常规月付轻度档的流量。此外，客户端状态栏显示与机场面板统计有时各自采用 1000 进制或 1024 进制，导致用户在月底对账时误以为“被偷跑了 7% 流量”。完整核对方法请阅读 <a href="/articles/gb-vs-gib-traffic-unit/">GB 与 GiB 二进制换算指南</a>。</p>
+  </article>
+
+  <FaqList title="GiB 单位常见问题" faqs={faqs} />
+</BaseLayout>

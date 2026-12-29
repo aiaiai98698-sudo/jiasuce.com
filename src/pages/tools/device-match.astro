@@ -1,0 +1,382 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS, PLANS } from '../../lib/data';
+import { RULE_VERSION } from '../../lib/matching/engine';
+---
+<BaseLayout
+  title="设备智能匹配器｜按设备、并发、预算与周期筛选机场套餐 - 加速测"
+  description="纯规则引擎驱动的机场套餐设备匹配工具：严格输出 MATCH / CONDITIONAL / UNKNOWN / INCOMPATIBLE 四态与具体原因，不受任何商业推广影响。"
+  canonicalPath="/tools/device-match/"
+  pageType="WebApplication"
+  extraSchemas={[{
+    '@type': 'WebApplication',
+    name: '加速测设备智能匹配器',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'All',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
+  }]}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '实用工具', href: '/tools/' },
+    { name: '设备智能匹配器', href: '/tools/device-match/' },
+  ]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+      <span class="badge badge-yellow">规则版本 {RULE_VERSION}</span>
+      <span class="badge badge-ok">纯客观规则 · 零推广权重</span>
+    </div>
+    <h1 style="margin-top:0;">设备智能匹配器</h1>
+    <p class="lead">
+      覆盖 {BRANDS.length} 家品牌、{PLANS.length} 条去重套餐。未知设备限制绝不视为无限；在线 IP 上限不等同于设备绑定数；浏览器本地按需拉取静态客观数据集并实时计算，不上传任何数据。
+    </p>
+
+    <form id="dm-form" style="margin-top:16px;">
+      <div class="field-grid">
+        <div class="field">
+          <label for="dm-os">主力操作系统</label>
+          <select id="dm-os">
+            <option value="windows">Windows</option>
+            <option value="android">Android</option>
+            <option value="ios">iOS</option>
+            <option value="macos">macOS</option>
+            <option value="linux">Linux</option>
+            <option value="router">路由器 / OpenWrt</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dm-devices">设备总数（台）</label>
+          <input id="dm-devices" type="number" min="1" max="50" value="2" />
+        </div>
+        <div class="field">
+          <label for="dm-concurrent">不同网络同时在线（处）</label>
+          <input id="dm-concurrent" type="number" min="1" max="30" value="2" />
+        </div>
+        <div class="field">
+          <label for="dm-scenario">主要使用场景</label>
+          <select id="dm-scenario">
+            <option value="general">日常网页与办公</option>
+            <option value="meeting">视频会议 / 远程办公</option>
+            <option value="video">在线观影 / 大流量</option>
+            <option value="backup">轻度 / 备用灾备</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dm-cycle">付款周期偏好</label>
+          <select id="dm-cycle">
+            <option value="any">不限周期</option>
+            <option value="monthly">仅看真实月付</option>
+            <option value="annual">年付（核对首付）</option>
+            <option value="traffic_pack">不限时流量包</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dm-monthly-budget">月均预算上限（元/月，留空不限）</label>
+          <input id="dm-monthly-budget" type="number" min="0" step="1" placeholder="如：35" />
+        </div>
+        <div class="field">
+          <label for="dm-first-pay">首次支出上限（元，留空不限）</label>
+          <input id="dm-first-pay" type="number" min="0" step="1" placeholder="如：120" />
+        </div>
+        <div class="field">
+          <label for="dm-traffic">每月预计流量（GB，留空不限）</label>
+          <input id="dm-traffic" type="number" min="0" step="10" placeholder="如：100" />
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center;">
+        <button type="submit" class="btn btn-primary">执行匹配</button>
+        <button type="button" id="dm-reset" class="btn btn-secondary">重置条件</button>
+        <span style="font-size:0.82rem;color:var(--text-muted);">匹配排序仅按状态与人民币价格升序，不含任何商业推广因子。</span>
+      </div>
+    </form>
+  </section>
+
+  <section id="dm-summary" class="grid-4" style="margin-top:18px;" aria-live="polite"></section>
+
+  <!-- Native lightweight SVG 4-status proportion bar (explicit width/height, CLS = 0) -->
+  <section class="card" style="margin-top:14px;padding:14px 18px;" aria-label="四态分布比例可视化">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+      <strong style="font-size:0.88rem;color:var(--purple-deep);">当前筛选条件下 560 条套餐四态分布条</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.78rem;color:var(--text-secondary);" id="dm-bar-legend">
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#16A34A;margin-right:4px;"></span>符合</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#D97706;margin-right:4px;"></span>需确认</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#7938DB;margin-right:4px;"></span>未知/冻结</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#DC2626;margin-right:4px;"></span>不符合</span>
+      </div>
+    </div>
+    <svg id="dm-dist-svg" viewBox="0 0 800 32" width="800" height="32" role="img" aria-label="设备匹配四态占比分布条" style="width:100%;height:auto;display:block;border-radius:10px;overflow:hidden;background:#F3ECFF;">
+      <rect id="bar-match" x="0" y="0" width="0" height="32" fill="#16A34A" />
+      <rect id="bar-cond" x="0" y="0" width="0" height="32" fill="#D97706" />
+      <rect id="bar-unk" x="0" y="0" width="0" height="32" fill="#7938DB" />
+      <rect id="bar-bad" x="0" y="0" width="0" height="32" fill="#DC2626" />
+    </svg>
+  </section>
+
+  <section class="card" style="margin-top:18px;">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="margin:0;">匹配结果清单</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;" id="dm-filter-tabs">
+        <button type="button" class="badge badge-purple" style="border:none;cursor:pointer;" data-tab="ALL">全部</button>
+        <button type="button" class="badge badge-ok" style="border:none;cursor:pointer;" data-tab="MATCH">符合已知条件</button>
+        <button type="button" class="badge badge-warn" style="border:none;cursor:pointer;" data-tab="CONDITIONAL">需进一步确认</button>
+        <button type="button" class="badge badge-neutral" style="border:none;cursor:pointer;" data-tab="UNKNOWN">信息未知/冻结</button>
+        <button type="button" class="badge badge-bad" style="border:none;cursor:pointer;" data-tab="INCOMPATIBLE">明确不符合</button>
+      </div>
+    </div>
+    <div id="dm-results" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="callout">正在加载 79 家品牌与 560 条套餐客观数据集…</div>
+    </div>
+  </section>
+
+  <noscript>
+    <div class="callout callout-warn" style="margin-top:18px;">
+      当前浏览器禁用了 JavaScript，无法运行交互式规则匹配器。你可以直接浏览静态 <a href="/prices/monthly/">真实月付列表</a>、<a href="/prices/traffic-packs/">不限时流量包</a> 与 <a href="/airports/">79 家品牌导航目录</a>。
+    </div>
+  </noscript>
+
+  <script is:inline>
+    (() => {
+      const form = document.getElementById('dm-form');
+      const resetBtn = document.getElementById('dm-reset');
+      const summaryEl = document.getElementById('dm-summary');
+      const resultsEl = document.getElementById('dm-results');
+      let brandMap = new Map();
+      let plans = [];
+      let lastResults = [];
+      let activeTab = 'ALL';
+      let loaded = false;
+
+      const statusMeta = {
+        MATCH: { label: '符合已知条件 (MATCH)', cls: 'badge-ok' },
+        CONDITIONAL: { label: '需确认 (CONDITIONAL)', cls: 'badge-warn' },
+        UNKNOWN: { label: '未知/冻结 (UNKNOWN)', cls: 'badge-neutral' },
+        INCOMPATIBLE: { label: '不符合 (INCOMPATIBLE)', cls: 'badge-bad' },
+      };
+
+      function esc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function evalOne(plan, brand, input) {
+        const reasons = [];
+        const warnings = [];
+        let status = 'MATCH';
+        const cond = (m) => { warnings.push(m); if (status === 'MATCH') status = 'CONDITIONAL'; };
+        const unk = (m) => { warnings.push(m); if (status === 'MATCH' || status === 'CONDITIONAL') status = 'UNKNOWN'; };
+        const bad = (m) => { reasons.push(m); status = 'INCOMPATIBLE'; };
+
+        if (plan.isHistory) bad('历史存档记录，不代表当前可购方案。');
+        if (plan.isCustom) cond('定制/展示价套餐，需联系核实具体权益与周期。');
+        if (plan.hasPriceConflict) unk('存在价格口径冲突或待确认项，冻结推荐。');
+        if (plan.hasQuotaConflict) unk(plan.conflictNote || '存在流量双值冲突，已冻结不参与容量排序。');
+
+        const dr = plan.deviceRule && plan.deviceRule.status !== 'unknown' ? plan.deviceRule : brand.deviceRule;
+        if (dr.hasConflict || dr.status === 'conflict') {
+          unk('设备限制字段存在分歧，已冻结自动判定。');
+        } else if (dr.deviceBindLimit !== null) {
+          if (input.deviceCount > dr.deviceBindLimit) bad(`商家注明最多 ${dr.deviceBindLimit} 台设备，低于你的设备数（${input.deviceCount} 台）。`);
+          else reasons.push(`商家注明设备上限 ${dr.deviceBindLimit} 台，满足 ${input.deviceCount} 台需求（未经实测）。`);
+        } else if (dr.onlineIpLimit !== null) {
+          if (input.concurrentOnline > dr.onlineIpLimit) cond(`仅注明在线 IP 上限 ${dr.onlineIpLimit} 个，不等同于设备绑定数，多网络并发可能受限。`);
+          else cond(`仅注明在线 IP 上限 ${dr.onlineIpLimit} 个，设备绑定总数仍需下单前核对。`);
+        } else if (dr.unlimitedClaim) {
+          cond('商家页面声称“不限设备”（未经本站实测），仍须核对合理使用条款。');
+        } else {
+          unk('资料未注明设备或在线 IP 限制，禁止默认视为“无限设备”。');
+        }
+
+        const validB = (plan.branches || []).filter((b) => b.amount !== null);
+        let br = null;
+        if (validB.length === 0) {
+          unk('无可用标准报价分支。');
+        } else {
+          const byC = validB.filter((b) => {
+            if (input.cyclePreference === 'monthly') return b.cycle === '月';
+            if (input.cyclePreference === 'annual') return b.cycle === '年';
+            if (input.cyclePreference === 'traffic_pack') return b.cycle === '次';
+            return true;
+          });
+          if (byC.length === 0) {
+            bad('无符合当前周期偏好的报价分支。');
+            br = validB[0];
+          } else {
+            br = [...byC].sort((a, b) => a.amount - b.amount)[0];
+          }
+        }
+
+        if (br && br.amount !== null) {
+          if (br.currency !== 'CNY') {
+            cond(`非人民币计价（${br.currencyRaw}），不与人民币预算直接硬比较。`);
+          } else {
+            if (input.maxFirstPaymentCny !== null && br.amount > input.maxFirstPaymentCny) {
+              bad(`首付 ${br.amount} 元超出上限 ${input.maxFirstPaymentCny} 元。`);
+            }
+            const mRef = br.cycle === '月' ? br.amount : br.equivalentMonthly;
+            if (input.monthlyBudgetCny !== null && mRef !== null && mRef > input.monthlyBudgetCny) {
+              bad(`${br.cycle === '月' ? '真实月付' : '折算月均'} ${mRef} 元超出预算 ${input.monthlyBudgetCny} 元/月。`);
+            }
+          }
+        }
+
+        if (input.monthlyTrafficGb !== null && input.monthlyTrafficGb > 0) {
+          if (plan.hasQuotaConflict || plan.quotaGb === null) {
+            unk('流量缺失或冲突，无法核对是否达标。');
+          } else if (plan.quotaPeriod === 'monthly') {
+            if (plan.quotaGb < input.monthlyTrafficGb) bad(`月额度 ${plan.quotaGb} GB 低于预计 ${input.monthlyTrafficGb} GB/月。`);
+            else reasons.push(`标称月额度 ${plan.quotaGb} GB 满足预计需求。`);
+          } else if (plan.quotaPeriod === 'total') {
+            if (plan.quotaGb < input.monthlyTrafficGb) cond(`不限时总量包 ${plan.quotaGb} GB 小于单月预计用量，仅适合备用。`);
+            else reasons.push(`不限时总量包 ${plan.quotaGb} GB（用完即止）。`);
+          }
+        }
+
+        warnings.push(`所选系统（${input.os}）需在兼容性工具中确认客户端版本与协议，不能直接推断全部兼容。`);
+        const rank = { MATCH: 0, CONDITIONAL: 1, UNKNOWN: 2, INCOMPATIBLE: 3 };
+        const priceKey = br && br.currency === 'CNY' && br.amount !== null ? (br.equivalentMonthly ?? br.amount) : 999999;
+        return {
+          planId: plan.planId, brandId: brand.id, brandName: brand.name, brandSlug: brand.slug,
+          hasDedicatedPage: brand.hasDedicatedPage, planName: plan.name, status, reasons, warnings, br,
+          quotaRaw: plan.quotaRaw, sortKey: rank[status] * 10000000 + Math.round(priceKey * 100),
+        };
+      }
+
+      function updateDistBar(counts) {
+        const total = Math.max(1, counts.MATCH + counts.CONDITIONAL + counts.UNKNOWN + counts.INCOMPATIBLE);
+        const W = 800;
+        const wM = (counts.MATCH / total) * W;
+        const wC = (counts.CONDITIONAL / total) * W;
+        const wU = (counts.UNKNOWN / total) * W;
+        const wB = Math.max(0, W - wM - wC - wU);
+
+        const setRect = (id, x, w) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.setAttribute('x', x.toFixed(1));
+          el.setAttribute('width', w.toFixed(1));
+        };
+        setRect('bar-match', 0, wM);
+        setRect('bar-cond', wM, wC);
+        setRect('bar-unk', wM + wC, wU);
+        setRect('bar-bad', wM + wC + wU, wB);
+
+        const pct = (n) => `${((n / total) * 100).toFixed(1)}%`;
+        const legend = document.getElementById('dm-bar-legend');
+        if (legend) {
+          legend.innerHTML = [
+            ['#16A34A', '符合', counts.MATCH],
+            ['#D97706', '需确认', counts.CONDITIONAL],
+            ['#7938DB', '未知/冻结', counts.UNKNOWN],
+            ['#DC2626', '不符合', counts.INCOMPATIBLE],
+          ].map(([col, lbl, n]) => `<span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${col};margin-right:4px;"></span>${lbl} ${pct(n)}</span>`).join('');
+        }
+      }
+
+      function renderList() {
+        const filtered = activeTab === 'ALL' ? lastResults : lastResults.filter((r) => r.status === activeTab);
+        const top = filtered.slice(0, 40);
+        if (top.length === 0) {
+          resultsEl.innerHTML = `<div class="callout">当前筛选分类下无匹配套餐，请尝试放宽设备数、预算或周期限制。</div>`;
+          return;
+        }
+        resultsEl.innerHTML = top.map((r) => {
+          const m = statusMeta[r.status];
+          const priceStr = r.br && r.br.amount !== null
+            ? `${r.br.currency === 'USD' ? '$' : '¥'}${r.br.amount} / ${r.br.cycle}` + (r.br.cycle !== '月' && r.br.equivalentMonthly !== null ? `（折算 ¥${r.br.equivalentMonthly}/月）` : '')
+            : '价格待核实';
+          const brandLink = r.hasDedicatedPage ? `<a href="/brands/${esc(r.brandSlug)}/">${esc(r.brandName)}</a>` : esc(r.brandName);
+          return `<article style="border:1px solid var(--purple-border);border-radius:14px;padding:14px 16px;background:var(--bg-elevated);">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
+              <div><strong>${brandLink}</strong> · ${esc(r.planName)} <span style="font-size:0.78rem;color:var(--text-muted);">(${esc(r.planId)})</span></div>
+              <span class="badge ${m.cls}">${m.label}</span>
+            </div>
+            <div style="font-size:0.86rem;margin-top:6px;color:var(--purple-deep);font-weight:700;">${esc(priceStr)} · 流量：${esc(r.quotaRaw)}</div>
+            ${r.reasons.length ? `<div style="font-size:0.82rem;color:var(--text-main);margin-top:5px;"><strong>判断依据：</strong>${r.reasons.map(esc).join('；')}</div>` : ''}
+            ${r.warnings.length ? `<div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;"><strong>待核提示：</strong>${r.warnings.slice(0, 2).map(esc).join('；')}</div>` : ''}
+          </article>`;
+        }).join('');
+      }
+
+      function run() {
+        if (!loaded) return;
+        const input = {
+          os: document.getElementById('dm-os').value,
+          deviceCount: Math.max(1, Number(document.getElementById('dm-devices').value) || 1),
+          concurrentOnline: Math.max(1, Number(document.getElementById('dm-concurrent').value) || 1),
+          scenario: document.getElementById('dm-scenario').value,
+          cyclePreference: document.getElementById('dm-cycle').value,
+          monthlyBudgetCny: document.getElementById('dm-monthly-budget').value === '' ? null : Math.max(0, Number(document.getElementById('dm-monthly-budget').value)),
+          maxFirstPaymentCny: document.getElementById('dm-first-pay').value === '' ? null : Math.max(0, Number(document.getElementById('dm-first-pay').value)),
+          monthlyTrafficGb: document.getElementById('dm-traffic').value === '' ? null : Math.max(0, Number(document.getElementById('dm-traffic').value)),
+        };
+        lastResults = plans
+          .map((p) => { const b = brandMap.get(p.brandId); return b ? evalOne(p, b, input) : null; })
+          .filter(Boolean)
+          .sort((a, b) => a.sortKey - b.sortKey || a.planId.localeCompare(b.planId));
+
+        const counts = { MATCH: 0, CONDITIONAL: 0, UNKNOWN: 0, INCOMPATIBLE: 0 };
+        for (const r of lastResults) counts[r.status]++;
+
+        summaryEl.innerHTML = [
+          ['符合已知条件', counts.MATCH, 'var(--status-ok)'],
+          ['需进一步确认', counts.CONDITIONAL, 'var(--status-warn)'],
+          ['信息未知/冻结', counts.UNKNOWN, 'var(--purple-deep)'],
+          ['明确不符合', counts.INCOMPATIBLE, 'var(--status-bad)'],
+        ].map(([lbl, n, c]) => `<div class="card" style="padding:14px;"><div style="font-size:0.78rem;color:var(--text-muted);">${lbl}</div><div style="font-size:1.55rem;font-weight:900;color:${c};">${n} 条</div></div>`).join('');
+
+        updateDistBar(counts);
+        renderList();
+      }
+
+      const urlSp = new URLSearchParams(window.location.search);
+      const urlOs = urlSp.get('os');
+      if (urlOs && ['windows', 'android', 'ios', 'macos', 'linux', 'router'].includes(urlOs)) {
+        document.getElementById('dm-os').value = urlOs;
+      }
+      const urlDev = Number(urlSp.get('devices'));
+      if (Number.isFinite(urlDev) && urlDev >= 1 && urlDev <= 50) {
+        document.getElementById('dm-devices').value = String(urlDev);
+      }
+      const urlCycle = urlSp.get('cycle');
+      if (urlCycle && ['any', 'monthly', 'annual', 'traffic_pack'].includes(urlCycle)) {
+        document.getElementById('dm-cycle').value = urlCycle;
+      }
+      const urlBud = urlSp.get('budget');
+      if (urlBud && Number.isFinite(Number(urlBud)) && Number(urlBud) > 0) {
+        if (urlBud === '100') document.getElementById('dm-first-pay').value = '100';
+        else document.getElementById('dm-monthly-budget').value = urlBud;
+      }
+
+      form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+      resetBtn.addEventListener('click', () => {
+        document.getElementById('dm-os').value = 'windows';
+        document.getElementById('dm-devices').value = '2';
+        document.getElementById('dm-concurrent').value = '2';
+        document.getElementById('dm-cycle').value = 'any';
+        document.getElementById('dm-monthly-budget').value = '';
+        document.getElementById('dm-first-pay').value = '';
+        document.getElementById('dm-traffic').value = '';
+        activeTab = 'ALL';
+        run();
+      });
+      document.querySelectorAll('#dm-filter-tabs button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.getAttribute('data-tab') || 'ALL';
+          renderList();
+        });
+      });
+
+      fetch('/data/match-entities.json')
+        .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then((payload) => {
+          brandMap = new Map((payload.brands || []).map((b) => [b.id, b]));
+          plans = payload.plans || [];
+          loaded = true;
+          run();
+        })
+        .catch(() => {
+          resultsEl.innerHTML = `<div class="callout callout-warn">客观匹配数据集加载失败，请刷新页面或直接浏览 <a href="/airports/">机场导航目录</a>。</div>`;
+        });
+    })();
+  </script>
+</BaseLayout>

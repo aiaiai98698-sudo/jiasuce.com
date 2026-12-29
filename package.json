@@ -1,0 +1,55 @@
+{
+  "name": "jiasuce-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "加速测 JiasuCe - 紫色 3D 设备匹配与机场智能选购平台",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4321",
+    "check": "astro check",
+    "build": "node scripts/build-site.mjs production",
+    "build:production": "node scripts/build-site.mjs production",
+    "build:preview": "node scripts/build-site.mjs preview",
+    "preview": "node scripts/preview-server.mjs",
+    "search:index": "pagefind --site dist --output-path dist/pagefind",
+    "test": "node --test tests/*.test.mjs",
+    "data:import": "python3 scripts/import_data.py",
+    "data:validate": "node scripts/data-validate.mjs",
+    "data:audit": "node scripts/data-audit.mjs",
+    "research:recalculate": "node scripts/research-recalculate.mjs",
+    "serp:import": "node scripts/serp-tools.mjs import",
+    "serp:diff": "node scripts/serp-tools.mjs diff",
+    "keywords:discover": "node scripts/keywords-engine.mjs discover",
+    "keywords:cluster": "node scripts/keywords-engine.mjs cluster",
+    "keywords:audit": "node scripts/keywords-engine.mjs audit",
+    "keywords:benchmark": "node scripts/keywords-engine.mjs benchmark",
+    "pages:matrix": "node scripts/pages-audit.mjs matrix",
+    "pages:upgrade-plan": "node scripts/pages-audit.mjs upgrade-plan",
+    "content:count": "node scripts/content-audit.mjs count",
+    "content:audit": "node scripts/content-audit.mjs audit",
+    "links:recommend": "node scripts/links-audit.mjs recommend",
+    "links:graph": "node scripts/links-audit.mjs graph",
+    "links:audit": "node scripts/links-audit.mjs audit",
+    "seo:audit": "node scripts/seo-audit.mjs",
+    "privacy:audit": "node scripts/privacy-audit.mjs",
+    "perf:audit": "node scripts/perf-audit.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "growth:weekly": "node scripts/growth-weekly.mjs",
+    "indexnow:dry": "node scripts/indexnow.mjs --dry-run",
+    "release:check": "node scripts/release-check.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.7.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "pagefind": "^1.3.0",
+    "playwright-core": "^1.51.1",
+    "sharp": "^0.33.5",
+    "typescript": "^5.8.2"
+  }
+}

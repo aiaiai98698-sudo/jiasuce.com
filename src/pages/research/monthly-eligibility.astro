@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { RESEARCH_SUMMARY } from '../../lib/data';
+import { SITE_CONFIG } from '../../lib/site-config';
+import { Content as DeepContent } from '../../content/topics-deep/research-monthly.md';
+const me = RESEARCH_SUMMARY.monthlyEligibility;
+const bars = [
+  { label: '仅月付无年付', count: me.monthlyWithoutAnnual, color: '#7938DB' },
+  { label: '既无月付也无年付', count: me.neitherMonthlyNorAnnual, color: '#9B6BE8' },
+  { label: '仅年付无月付', count: me.annualWithoutMonthly, color: '#FFD65A' },
+  { label: '同时含月付和年付', count: me.bothMonthlyAndAnnual, color: '#13795B' },
+];
+const maxVal = Math.max(...bars.map((b) => b.count));
+---
+<BaseLayout
+  title="研究一：套餐月付资格研究（544个套餐分支复算） - 加速测"
+  description="对比品牌层面支持月付与具体套餐支持月付的差异：72/130（55.38%）含年付套餐未见同套餐月付分支。"
+  canonicalPath="/research/monthly-eligibility/"
+  pageType="Article"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  extraSchemas={[{
+    '@type': 'Dataset',
+    name: '加速测套餐月付资格样本数据集',
+    description: '基于 79 家授权品牌数据库 544 个存在明确报价分支的套餐复算得出。',
+    dateModified: SITE_CONFIG.dataUpdatedAt,
+    isAccessibleForFree: true,
+  }]}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '原创研究', href: '/research/' },
+    { name: '月付资格研究', href: '/research/monthly-eligibility/' },
+  ]}
+>
+  <section class="card-purple">
+    <span class="badge badge-purple">研究一 · Dataset 已复算</span>
+    <h1 style="margin-top:8px;">套餐月付资格研究：品牌支持月付 ≠ 该套餐支持月付</h1>
+    <p class="lead">
+      本统计严格基于附件数据库（V4.1.1）内 <strong>{me.totalPlansWithBranches}</strong> 个存在报价分支的套餐 ID 离线复算，仅反映本样本分布，不推断为全行业市场占比或当前在售比例。
+    </p>
+  </section>
+
+  <section class="grid-4" style="margin-top:18px;">
+    <div class="card" style="padding:16px;"><div style="font-size:0.78rem;color:var(--text-muted);">有月付无年付</div><div style="font-size:1.6rem;font-weight:900;color:var(--purple-deep);">{me.monthlyWithoutAnnual}</div></div>
+    <div class="card" style="padding:16px;"><div style="font-size:0.78rem;color:var(--text-muted);">有年付无月付</div><div style="font-size:1.6rem;font-weight:900;color:#9A5B00;">{me.annualWithoutMonthly}</div></div>
+    <div class="card" style="padding:16px;"><div style="font-size:0.78rem;color:var(--text-muted);">同时含月付和年付</div><div style="font-size:1.6rem;font-weight:900;color:#13795B;">{me.bothMonthlyAndAnnual}</div></div>
+    <div class="card" style="padding:16px;"><div style="font-size:0.78rem;color:var(--text-muted);">均无（按次/季/半年）</div><div style="font-size:1.6rem;font-weight:900;color:var(--purple-soft);">{me.neitherMonthlyNorAnnual}</div></div>
+  </section>
+
+  <section class="card" style="margin-top:18px;">
+    <h2 style="margin-top:0;">544 个含报价分支套餐的月付/年付分布图</h2>
+    <div style="overflow-x:auto;">
+      <svg width="680" height="240" viewBox="0 0 680 240" role="img" aria-label="套餐月付与年付分布柱状图" style="max-width:100%;height:auto;">
+        {bars.map((b, i) => {
+          const y = 26 + i * 52;
+          const w = Math.round((b.count / maxVal) * 380);
+          return (
+            <g>
+              <text x="8" y={y + 21} font-size="13" fill="#292239" font-weight="700">{b.label}</text>
+              <rect x="170" y={y} width="380" height="30" rx="10" fill="#F5EFFF" />
+              <rect x="170" y={y} width={w} height="30" rx="10" fill={b.color} />
+              <text x={180 + w} y={y + 21} font-size="13" fill="#48158F" font-weight="800">{b.count} 个</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+    <div class="callout callout-warn" style="margin-top:14px;">
+      <strong>关键发现：</strong>在 <strong>{me.annualTotal}</strong> 个含年付记录的套餐中，有 <strong>{me.annualWithoutMonthly}</strong> 个（<strong>{me.annualWithoutMonthlyRate}%</strong>）未发现同套餐月付分支；在这 72 个套餐中，竟有 <strong>{me.annualWithoutMonthlyBrandHasMonthly}</strong> 个（<strong>{me.annualWithoutMonthlyBrandHasMonthlyRate}%</strong>）所属品牌的“其他套餐”存在月付记录。因此消费者绝不能由“该机场支持月付”直接推断你选中的低价年付包也能单月购买。
+    </div>
+  </section>
+
+  <article class="prose-body" style="margin-top:18px;">
+    <DeepContent />
+  </article>
+
+  <section class="card" style="margin-top:18px;">
+    <h2 style="margin-top:0;">局限与复算说明</h2>
+    <ul style="padding-left:20px;margin:0;">
+      <li>数据源：项目方核实通过版品牌数据库（V4.1.1，第 05A/05B 区离线复算）。</li>
+      <li>未拆得报价分支的 16 条记录（含价格双值、补差与资格免费行）不纳入本次分母 544。</li>
+      <li>样本代表整理日快照，不等于商家最新实时结算页在售状态。</li>
+    </ul>
+  </section>
+</BaseLayout>

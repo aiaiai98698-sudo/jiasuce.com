@@ -1,0 +1,38 @@
+/* JiasuCe Design System Tokens - Strictly inherited purple 3D tech aesthetic */
+:root {
+  --purple-primary: #7938DB;
+  --purple-deep: #48158F;
+  --purple-hover: #6728C8;
+  --purple-soft: #9B6BE8;
+  --purple-light: #F5EFFF;
+  --purple-tint: #EDE3FF;
+  --purple-border: #E4D5FF;
+  --bg-page: #FCFAFF;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FAF6FF;
+  --text-main: #292239;
+  --text-secondary: #5B5070;
+  --text-muted: #726688;
+  --accent-yellow: #FFD65A;
+  --accent-yellow-soft: #FFF5D1;
+  --accent-yellow-text: #5F4300;
+  --status-ok: #13795B;
+  --status-ok-bg: #E7F7F1;
+  --status-warn: #9A5B00;
+  --status-warn-bg: #FFF4DC;
+  --status-bad: #B42318;
+  --status-bad-bg: #FEECEB;
+  --status-info: #48158F;
+  --status-info-bg: #F3ECFF;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 8px 28px rgba(72, 21, 143, 0.06);
+  --shadow-card: 0 12px 36px rgba(121, 56, 219, 0.08);
+  --shadow-pop: 0 16px 40px rgba(72, 21, 143, 0.14);
+  --sidebar-width: 244px;
+  --topbar-height: 70px;
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+}

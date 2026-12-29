@@ -1,0 +1,313 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/brand/Icon.astro';
+import FaqList from '../../components/article/FaqList.astro';
+import BrandPeers from '../../components/comparison/BrandPeers.astro';
+import { BRANDS, getPlansByBrand, getAffiliateInfo } from '../../lib/data';
+import { deviceStatusLabel, type BrandData } from '../../lib/matching/engine';
+import { DISCLOSURE_TEXT, SITE_CONFIG, isPromoEnabled } from '../../lib/site-config';
+
+const SPECIAL_CASE_NOTES: Record<string, { tag: string; headline: string; notes: string[] }> = {
+  'JC-012': {
+    tag: '研究案例 R01 · 同价双账期',
+    headline: '同价 89 元的两种账期：不限时总量 vs 年付月刷新',
+    notes: [
+      '光年梯（JC-012）收录了一组极有教学意义的对照报价：JC-012-P01（长期有效·不限时套餐）定价 89 元/次、总计 200GB 用完即止；JC-012-P02（年付限时套餐）定价 89 元/年、折算月均 7.42 元、每月 50GB 每 30 天刷新。',
+      '首付同为 89 元，但适用人群截然不同：全年用量波动极大或低频备用的读者更契合 200GB 不限时总量包；每月稳定消耗 30–50GB 且连续用满全年的读者可核对年付刷新档，但二者均不支持按 7.42 元单月试错。',
+    ],
+  },
+  'JC-030': {
+    tag: '研究案例 R06 · 冲突冻结示范',
+    headline: '双值冲突冻结案例：为什么 JC-030-P11 不参与性价比排序？',
+    notes: [
+      '环球梯（JC-030）存在多处卡片标注与详情标注不一致：JC-030-P02（110GB vs 120GB）、JC-030-P04（280GB vs 240GB），以及 JC-030-P11（458 元/次，卡片标注 650GB 总量、详情标注 1000GB 总量）。',
+      '加速测严禁挑取“更大更吸引人”的数字展示。在冲突获得新来源证据核实前，三条记录的有效容量已全部冻结为 null 并排除出性价比排序。',
+    ],
+  },
+  'JC-035': {
+    tag: '非推广基准 · 按量不限时阶梯',
+    headline: '按量不限时基准档案（非推广中立样本）',
+    notes: [
+      '魔戒（JC-035）属于数据库强制标记 nonPromotional=true 的非推广中立档案，永不补充推广链接、优惠码或诱导注册按钮。',
+      '其 7 条记录全部为按次不限时总量包（从 1 元/2GB 到 688 元/10TB），清晰展示了低频备用与一次性容量采购的阶梯定价特征，适合作为比较其他品牌不限时包单位 GB 成本的客观参照。',
+    ],
+  },
+  'JC-060': {
+    tag: '研究案例 R07 · 美元异币种基准',
+    headline: '美元计价与明确 5 台设备上限基准（非推广中立样本）',
+    notes: [
+      'JustMySocks（JC-060）属于 nonPromotional=true 非推广中立档案，也是研究任务 R07（币种分组）的代表样本：全部 19 条套餐均以美元计价，且商家资料明确注明设备上限为 5 台。',
+      '未接入同日可靠汇率前，加速测严禁把美元数字直接与人民币套餐混排比较，避免跨币种错排误导。',
+    ],
+  },
+};
+
+export function getStaticPaths() {
+  return BRANDS.filter((b) => b.id !== 'JC-001').map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+const { brand } = Astro.props as { brand: BrandData };
+const plans = getPlansByBrand(brand.id);
+const promoOn = isPromoEnabled();
+const aff = promoOn && brand.promoGroup ? getAffiliateInfo(brand.id) : null;
+const special = SPECIAL_CASE_NOTES[brand.id] ?? null;
+
+// Brand-level objective billing statistics (100% derived from authorized plans.json!)
+const monthlyPlans = plans.filter((p) => p.branches.some((br) => br.cycle === '月'));
+const annualPlans = plans.filter((p) => p.branches.some((br) => br.cycle === '年'));
+const oneTimePlans = plans.filter((p) => p.branches.some((br) => br.cycle === '次'));
+const conflictPlans = plans.filter((p) => p.hasPriceConflict || p.hasQuotaConflict);
+const currencies = [...new Set(plans.flatMap((p) => p.branches.map((br) => br.currency)))];
+const primaryCurrency = currencies.includes('USD') && !currencies.includes('CNY') ? 'USD' : 'CNY';
+const curSym = primaryCurrency === 'USD' ? '$' : '¥';
+const validBranches = plans
+  .filter((p) => !p.isHistory && !p.isCustom && !p.hasPriceConflict)
+  .flatMap((p) => p.branches)
+  .filter((br) => br.amount !== null && br.currency === primaryCurrency);
+const minPay = validBranches.length ? Math.min(...validBranches.map((b) => b.amount as number)) : null;
+const maxPay = validBranches.length ? Math.max(...validBranches.map((b) => b.amount as number)) : null;
+const validQuotas = plans
+  .filter((p) => !p.hasQuotaConflict && p.quotaGb !== null && p.quotaGb > 0)
+  .map((p) => p.quotaGb as number);
+const minQuota = validQuotas.length ? Math.min(...validQuotas) : null;
+const maxQuota = validQuotas.length ? Math.max(...validQuotas) : null;
+const hasGibUnit = plans.some((p) => /GiB|TiB/i.test(p.quotaRaw));
+const samplePlanNames = plans.slice(0, 4).map((p) => `「${p.name}」`).join('、');
+const lowestPlan = [...plans]
+  .filter((p) => !p.isHistory && !p.isCustom && !p.hasPriceConflict)
+  .map((p) => ({
+    plan: p,
+    br: [...p.branches].filter((b) => b.amount !== null && b.currency === primaryCurrency).sort((a, b) => (a.amount ?? 1e9) - (b.amount ?? 1e9))[0],
+  }))
+  .filter((x) => x.br)
+  .sort((a, b) => (a.br.amount ?? 1e9) - (b.br.amount ?? 1e9))[0] ?? null;
+
+// Neighbor links (circular index so zero orphan / strong crawl depth)
+const idx = BRANDS.findIndex((b) => b.id === brand.id);
+const prevBrand = BRANDS[(idx - 1 + BRANDS.length) % BRANDS.length];
+const nextBrand = BRANDS[(idx + 1) % BRANDS.length];
+
+const deviceSummary = `${deviceStatusLabel(brand.deviceRule.status)}${brand.deviceRule.deviceBindLimit !== null ? `（商家注明上限 ${brand.deviceRule.deviceBindLimit} 台）` : ''}`;
+const priceRangeDesc =
+  minPay !== null && maxPay !== null
+    ? minPay === maxPay
+      ? `单一标准报价 ${curSym}${minPay}`
+      : `${curSym}${minPay} 至 ${curSym}${maxPay} 区间`
+    : '需以实时结算页为准';
+const quotaRangeDesc =
+  minQuota !== null && maxQuota !== null
+    ? minQuota === maxQuota
+      ? `标称容量 ${minQuota} GB`
+      : `标称容量覆盖 ${minQuota} GB 到 ${maxQuota} GB`
+    : '具体容量见明细表原文';
+const cycleProfileDesc = [
+  monthlyPlans.length > 0 ? `真实月付 ${monthlyPlans.length} 档` : '未见单月报价分支',
+  annualPlans.length > 0 ? `年付 ${annualPlans.length} 档` : null,
+  oneTimePlans.length > 0 ? `按次不限时包 ${oneTimePlans.length} 档` : null,
+]
+  .filter(Boolean)
+  .join('，');
+
+const faqs = [
+  {
+    question: `${brand.name}（${brand.id}）起步首付与套餐结构有什么特点？`,
+    answer: `${brand.name} 在库内共收录 ${plans.length} 条记录（包含 ${samplePlanNames || '原始套餐行'}），采用 ${currencies.length ? currencies.join('/') : '待核'} 计价，标准报价落在 ${priceRangeDesc}（${cycleProfileDesc}），${quotaRangeDesc}${hasGibUnit ? '，且含二进制 GiB/TiB 单位标注' : ''}。${lowestPlan ? `其中最低首付样本为「${lowestPlan.plan.name}」（${curSym}${lowestPlan.br.amount}/${lowestPlan.br.cycle}，${lowestPlan.plan.quotaRaw}）。` : ''}全部价格摘自 ${brand.sourceCollectedOn} 资料，未做实时在售或速度实测。`,
+  },
+  {
+    question: `${brand.name} 的设备限制与使用边界应该怎么核对？`,
+    answer: `当前 ${brand.name} 的设备口径为「${deviceSummary}」${brand.deviceRule.rawText ? `，原始摘录为「${brand.deviceRule.rawText}」` : ''}。${brand.foundingYearConflict ? '资料中开业年份存在 2022/2023 双值冲突已标注冻结；' : brand.foundingYear ? `资料记载年份为 ${brand.foundingYear} 年（不等同持续运营证明）；` : ''}${conflictPlans.length > 0 ? `另有 ${conflictPlans.length} 条存在价格或流量冲突的套餐已被系统冻结排除排序。` : '下单前请以结算页最新条款为准。'}`,
+  },
+  {
+    question: `${brand.name} 属于推广资料组还是非推广中立档案？`,
+    answer: brand.promoGroup
+      ? `${brand.name} 归属项目方核实推广资料组（${brand.id}），研究视角聚焦「${brand.researchAngle}」，与匹配引擎、价格排序和同条件推荐完全物理隔离。`
+      : `${brand.name}（${brand.id}）为非推广中立档案，研究视角聚焦「${brand.researchAngle}」，不设返佣外链或促销入口，仅保留客观条款核查与横比功能。`,
+  },
+];
+---
+<BaseLayout
+  title={`${brand.name}（${brand.id}）机场品牌档案、套餐价格与设备限制核对 - 加速测`}
+  description={`${brand.name}（${brand.id}）客观事实档案与条款核对：收录 ${plans.length} 条套餐记录、${brand.researchAngle}、设备限制状态（${deviceStatusLabel(brand.deviceRule.status)}）及未实测边界说明。`}
+  canonicalPath={`/brands/${brand.slug}/`}
+  pageType="WebPage"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  faqs={faqs}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '机场导航', href: '/airports/' },
+    { name: brand.name, href: `/brands/${brand.slug}/` },
+  ]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+      <span class="badge badge-purple">机场品牌档案 · {brand.id}</span>
+      <span class={`badge ${brand.promoGroup ? 'badge-yellow' : 'badge-neutral'}`}>
+        {brand.promoGroup ? '推广资料组（客观隔离）' : '非推广中立档案'}
+      </span>
+      {special && <span class="badge badge-ok">{special.tag}</span>}
+      {brand.saleStatus === 'historical_only' && <span class="badge badge-bad">仅历史留档</span>}
+      <span class="badge badge-neutral">实测状态：未实测</span>
+    </div>
+
+    <h1 style="margin-top:0;">{brand.name}：{special ? special.headline : `${brand.researchAngle}与套餐条款核对`}</h1>
+    <p class="lead">{brand.summary ?? `${brand.name} 授权资料收录 ${plans.length} 条套餐记录，以下按原始顺序与规范口径拆解，供下单前客观核对。`}</p>
+
+    {promoOn && aff && aff.registerUrl && (
+      <div class="callout" style="background:#fff;border-color:var(--purple-primary);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:16px;">
+        <div style="flex:1;min-width:240px;">
+          <strong style="color:var(--purple-deep);display:block;">{DISCLOSURE_TEXT}</strong>
+          <span style="font-size:0.84rem;color:var(--text-secondary);">
+            {aff.couponCode ? <>参考优惠/邀请码：<code>{aff.couponCode}</code> · </> : null}
+            {aff.couponNote}
+          </span>
+        </div>
+        <a
+          href={aff.registerUrl}
+          target="_blank"
+          rel="nofollow sponsored noopener"
+          class="btn btn-primary"
+        >
+          核对官方结算页
+          <Icon name="external" size={15} />
+        </a>
+      </div>
+    )}
+
+    {brand.nonPromotional && (
+      <div class="callout callout-info" style="background:#fff;margin-top:14px;font-size:0.86rem;">
+        <strong>{brand.name}（{brand.id}）中立档案提示：</strong>收录于非推广观察组（研究方向：{brand.researchAngle}），仅展示 {priceRangeDesc} 的原始结构化数据，不提供返佣外链。
+      </div>
+    )}
+  </section>
+
+  <!-- 4 Summary Metrics -->
+  <section class="grid-4" style="margin-top:18px;">
+    <div class="card" style="padding:16px;">
+      <div style="font-size:0.78rem;color:var(--text-muted);">资料记载年份</div>
+      <div style="font-size:1.3rem;font-weight:900;color:var(--purple-deep);">
+        {brand.foundingYearConflict ? '年份冲突' : brand.foundingYear ? `${brand.foundingYear} 年` : '未注明'}
+      </div>
+      <div style="font-size:0.75rem;color:var(--text-muted);">非持续运营证明</div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <div style="font-size:0.78rem;color:var(--text-muted);">套餐行数 / 计价币种</div>
+      <div style="font-size:1.3rem;font-weight:900;color:var(--purple-deep);">{plans.length} 条 · {currencies.length ? currencies.join('/') : '待核'}</div>
+      <div style="font-size:0.75rem;color:var(--text-muted);">月付 {monthlyPlans.length} / 年付 {annualPlans.length} / 按次 {oneTimePlans.length}</div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <div style="font-size:0.78rem;color:var(--text-muted);">设备规则（商家资料）</div>
+      <div style="font-size:0.98rem;font-weight:800;color:var(--purple-deep);margin-top:4px;">{deviceStatusLabel(brand.deviceRule.status)}</div>
+      <div style="font-size:0.75rem;color:var(--text-muted);">{brand.deviceRule.deviceBindLimit !== null ? `注明上限 ${brand.deviceRule.deviceBindLimit} 台` : '未核实前不推无限'}</div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <div style="font-size:0.78rem;color:var(--text-muted);">冲突冻结 / 实测</div>
+      <div style={`font-size:1.05rem;font-weight:800;color:${conflictPlans.length ? 'var(--status-bad)' : 'var(--status-warn)'};margin-top:4px;`}>
+        {conflictPlans.length ? `${conflictPlans.length} 条冻结` : '未实测'}
+      </div>
+      <div style="font-size:0.75rem;color:var(--text-muted);">整理日 {brand.sourceCollectedOn}</div>
+    </div>
+  </section>
+
+  {special && (
+    <section class="card" style="margin-top:18px;">
+      <h2 style="margin-top:0;">专题案例核对要点</h2>
+      {special.notes.map((n) => <p>{n}</p>)}
+    </section>
+  )}
+
+  <!-- Complete Real Plan Table -->
+  <section class="card" style="margin-top:18px;">
+    <h2 style="margin-top:0;">{brand.name} 完整套餐与报价分支表（共 {plans.length} 条）</h2>
+    <p style="font-size:0.86rem;color:var(--text-secondary);">
+      {brand.name} 含 {cycleProfileDesc}（{priceRangeDesc}，{quotaRangeDesc}）；{lowestPlan ? `最低首付档为「${lowestPlan.plan.name}」（${curSym}${lowestPlan.br.amount}/${lowestPlan.br.cycle}）。` : '全部报价按原始顺序展示。'}折算月均不等于支持单月购买，冲突项已冻结。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>套餐编号</th>
+            <th>套餐原名</th>
+            <th>原价与付款期</th>
+            <th>折算月均 / 实付</th>
+            <th>流量原文</th>
+            <th>核对状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          {plans.map((p) => {
+            const mBr = p.branches.find((b) => b.cycle === '月');
+            const firstBr = p.branches[0];
+            const sym = firstBr?.currency === 'USD' ? '$' : '¥';
+            return (
+              <tr>
+                <td style="font-family:var(--font-mono);font-size:0.8rem;">{p.planId}</td>
+                <td>
+                  <strong>{p.name}</strong>
+                  {p.isCustom && <span class="badge badge-warn" style="margin-left:6px;">定制/展示</span>}
+                  {p.isHistory && <span class="badge badge-neutral" style="margin-left:6px;">历史</span>}
+                </td>
+                <td>{p.priceRaw}</td>
+                <td>
+                  {mBr && mBr.amount !== null ? (
+                    <span><strong>{mBr.currency === 'USD' ? '$' : '¥'}{mBr.amount}/月</strong> <span class="badge badge-ok">真实月付</span></span>
+                  ) : firstBr?.equivalentMonthly != null ? (
+                    <span>{sym}{firstBr.equivalentMonthly}/月 <span class="badge badge-neutral">折算参考</span></span>
+                  ) : firstBr?.cycle === '次' ? (
+                    <span style="color:var(--text-muted);">按次不适用</span>
+                  ) : (
+                    <span class="badge badge-warn">待核实</span>
+                  )}
+                </td>
+                <td>
+                  {p.quotaRaw}
+                  {p.conflictNote && <div style="font-size:0.78rem;color:var(--status-bad);margin-top:2px;">{p.conflictNote}</div>}
+                </td>
+                <td>
+                  {p.hasPriceConflict || p.hasQuotaConflict ? (
+                    <span class="badge badge-bad">冲突冻结</span>
+                  ) : p.isHistory ? (
+                    <span class="badge badge-neutral">仅历史留档</span>
+                  ) : (
+                    <span class="badge badge-neutral">在售待实核</span>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Brand-Specific Authorized Evidence & Decision Boundaries -->
+  <section class="card" style="margin-top:18px;">
+    <h2 style="margin-top:0;">条款摘要、适用边界与风险核对</h2>
+    <ul style="padding-left:20px;margin:0;display:flex;flex-direction:column;gap:8px;font-size:0.92rem;">
+      {brand.targetReader && <li><strong>核对适用场景：</strong>{brand.targetReader}</li>}
+      {brand.decisionLimit && <li><strong>决策比较提示：</strong>{brand.decisionLimit}</li>}
+      <li><strong>线路声明（未经实测）：</strong>{brand.routeClaimRaw ?? '资料未注明具体线路类型'}</li>
+      <li><strong>设备与倍率摘录：</strong>{brand.deviceRule.rawText ?? '资料未注明设备上限（不可默认为无限）'}</li>
+      <li><strong>节点地区范围（商家资料）：</strong>{brand.regionClaimRaw ?? '资料未单列完整节点清单'}</li>
+      {brand.riskNote && <li><strong>售后与风险摘录：</strong>{brand.riskNote}</li>}
+      <li><strong>不适用与声明边界：</strong>{brand.notApplicableNote ?? '不能仅凭历史资料断定当前可购、长期稳定、晚高峰速度或个人宽带适配结果。'}</li>
+    </ul>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+      <a href="/compare/" class="btn btn-secondary">加入横向品牌对比</a>
+      <a href="/tools/device-match/" class="btn btn-primary">用设备匹配器检验</a>
+      <a href="/tools/cost/" class="btn btn-ghost">核算首付与月均</a>
+    </div>
+  </section>
+
+  <BrandPeers brandId={brand.id} brandName={brand.name} />
+
+  <FaqList title={`${brand.name} 常见问题`} faqs={faqs} />
+
+  <nav class="card" style="margin-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;" aria-label="相邻品牌档案导航" data-pagefind-ignore="all">
+    <a href={`/brands/${prevBrand.slug}/`} style="font-size:0.88rem;font-weight:700;">← 上一档案：{prevBrand.name}（{prevBrand.id}）</a>
+    <a href="/airports/" class="badge badge-purple" style="padding:6px 12px;">返回 79 家机场导航</a>
+    <a href={`/brands/${nextBrand.slug}/`} style="font-size:0.88rem;font-weight:700;">下一档案：{nextBrand.name}（{nextBrand.id}） →</a>
+  </nav>
+</BaseLayout>

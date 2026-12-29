@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS } from '../../lib/data';
+import { deviceStatusLabel } from '../../lib/matching/engine';
+---
+<BaseLayout
+  title="品牌横向对比｜设备限制、月付资格与未知项对照 - 加速测"
+  description="选择多个机场品牌进行客观横向对比：同屏核对设备规则、套餐数量、月付资格、线路声明、倍率与实测状态，不受推广影响。"
+  canonicalPath="/compare/"
+  pageType="WebApplication"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '品牌对比', href: '/compare/' }]}
+>
+  <section class="card-purple">
+    <h1 style="margin-top:0;">品牌横向对比</h1>
+    <p class="lead">从 79 家授权品牌库中勾选 2–6 家进行同屏对照（默认展示前 4 家示例编号，绝非推荐排名）。</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+      <select id="cmp-add" style="padding:9px 12px;border-radius:12px;border:1.5px solid var(--purple-border);min-width:220px;">
+        {BRANDS.map((b) => (
+          <option value={b.id}>{b.id} · {b.name}</option>
+        ))}
+      </select>
+      <button type="button" id="cmp-add-btn" class="btn btn-primary" style="padding:9px 16px;">加入对比</button>
+      <button type="button" id="cmp-reset-btn" class="btn btn-secondary" style="padding:9px 14px;">恢复默认</button>
+    </div>
+  </section>
+
+  <section class="table-wrap" style="margin-top:18px;">
+    <table id="cmp-table">
+      <thead id="cmp-head"></thead>
+      <tbody id="cmp-body"></tbody>
+    </table>
+  </section>
+
+  <script type="application/json" id="cmp-data" set:html={JSON.stringify(BRANDS.map((b) => ({
+    id: b.id, name: b.name, foundingYear: b.foundingYearConflict ? '年份冲突' : (b.foundingYear ?? '未注明'),
+    planCount: b.planCount, hasMonthlyPlan: b.hasMonthlyPlan ? '含月付套餐' : '未见月付',
+    hasAnnualPlan: b.hasAnnualPlan ? '含年付套餐' : '未见年付',
+    device: deviceStatusLabel(b.deviceRule.status) + (b.deviceRule.deviceBindLimit ? ` (${b.deviceRule.deviceBindLimit}台)` : ''),
+    route: b.routeTagsClaimed.length ? b.routeTagsClaimed.join(' / ') + '（商家声明）' : '未注明',
+    multiplier: b.multiplierClaimed ? `${b.multiplierClaimed}x（声明）` : '未注明',
+    test: '未实测',
+    note: b.promoGroup ? '推广资料组' : '非推广档案',
+  })))} />
+  <script is:inline>
+    (() => {
+      const brands = JSON.parse(document.getElementById('cmp-data').textContent || '[]');
+      const map = new Map(brands.map((b) => [b.id, b]));
+      let selected = ['JC-001', 'JC-002', 'JC-015', 'JC-035'];
+      const head = document.getElementById('cmp-head');
+      const body = document.getElementById('cmp-body');
+      const rows = [
+        ['资料编号', 'id'],
+        ['资料分组', 'note'],
+        ['记载年份', 'foundingYear'],
+        ['套餐总数', 'planCount'],
+        ['月付线索', 'hasMonthlyPlan'],
+        ['年付线索', 'hasAnnualPlan'],
+        ['设备规则', 'device'],
+        ['线路关键词', 'route'],
+        ['参考倍率', 'multiplier'],
+        ['实测状态', 'test'],
+      ];
+      function render() {
+        const list = selected.map((id) => map.get(id)).filter(Boolean);
+        head.innerHTML = `<tr><th>对比维度</th>${list.map((b) => `<th>${b.name} <button type="button" data-rm="${b.id}" style="border:none;background:none;cursor:pointer;color:var(--text-muted);font-size:0.8rem;" title="移除">✕</button></th>`).join('')}</tr>`;
+        body.innerHTML = rows.map(([lbl, key]) => `<tr><td style="font-weight:700;color:var(--purple-deep);">${lbl}</td>${list.map((b) => `<td>${b[key]}</td>`).join('')}</tr>`).join('');
+        head.querySelectorAll('[data-rm]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (selected.length <= 1) return;
+            selected = selected.filter((x) => x !== btn.getAttribute('data-rm'));
+            render();
+          });
+        });
+      }
+      document.getElementById('cmp-add-btn').addEventListener('click', () => {
+        const id = document.getElementById('cmp-add').value;
+        if (!selected.includes(id) && selected.length < 6) { selected.push(id); render(); }
+      });
+      document.getElementById('cmp-reset-btn').addEventListener('click', () => {
+        selected = ['JC-001', 'JC-002', 'JC-015', 'JC-035']; render();
+      });
+      render();
+    })();
+  </script>
+</BaseLayout>

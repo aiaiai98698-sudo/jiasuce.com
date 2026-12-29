@@ -1,0 +1,75 @@
+---
+import { NAV_GROUPS } from '../../lib/navigation';
+import { ARTICLES_META } from '../../lib/articles-meta';
+import Icon from '../brand/Icon.astro';
+import Logo from '../brand/Logo.astro';
+
+export interface Props {
+  currentPath: string;
+}
+const { currentPath } = Astro.props;
+const norm = currentPath.endsWith('/') ? currentPath : `${currentPath}/`;
+---
+<div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+<aside class="sidebar" id="site-sidebar" aria-label="专题导航">
+  <div class="sidebar-drawer-header">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <Logo size={30} />
+      <strong style="color:var(--purple-deep);font-size:1.05rem;">加速测 · 全部专题</strong>
+    </div>
+    <button
+      type="button"
+      id="mobile-menu-close"
+      class="mobile-menu-btn"
+      style="display:inline-flex;width:36px;height:36px;"
+      aria-label="关闭专题导航"
+    >
+      <Icon name="close" size={18} />
+    </button>
+  </div>
+
+  {NAV_GROUPS.map((group) => (
+    <section class="sidebar-group" aria-labelledby={`nav-group-${group.id}`}>
+      <h2 class="sidebar-group-title" id={`nav-group-${group.id}`}>
+        <span>{group.title}</span>
+        <span style="font-size:0.7rem;color:var(--text-muted);font-weight:600;">{group.items.length}</span>
+      </h2>
+      <ul class="sidebar-group-list">
+        {group.items.map((item) => {
+          const isActive = norm === item.href;
+          return (
+            <li>
+              <a
+                href={item.href}
+                class="sidebar-link"
+                aria-current={isActive ? 'page' : undefined}
+              >
+                <Icon name={item.icon} size={16} />
+                <span>{item.label}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+
+  <div class="sidebar-utility">
+    <a href="/tools/" class="sidebar-link" aria-current={norm === '/tools/' ? 'page' : undefined}>
+      <Icon name="wrench" size={16} />
+      <span>实用工具中心</span>
+    </a>
+    <a href="/articles/" class="sidebar-link" aria-current={norm === '/articles/' ? 'page' : undefined}>
+      <Icon name="book" size={16} />
+      <span>深度指南库（{ARTICLES_META.length}）</span>
+    </a>
+    <a href="/research/" class="sidebar-link" aria-current={norm === '/research/' ? 'page' : undefined}>
+      <Icon name="chart" size={16} />
+      <span>原创研究</span>
+    </a>
+    <a href="/methodology/" class="sidebar-link" aria-current={norm === '/methodology/' ? 'page' : undefined}>
+      <Icon name="shield" size={16} />
+      <span>评测方法</span>
+    </a>
+  </div>
+</aside>

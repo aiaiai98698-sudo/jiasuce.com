@@ -1,0 +1,40 @@
+---
+import { getAffiliateInfo } from '../../lib/data';
+import { BANNER_DISCLOSURE, isPromoEnabled } from '../../lib/site-config';
+import Icon from '../brand/Icon.astro';
+
+const promoOn = isPromoEnabled();
+const aff = promoOn ? getAffiliateInfo('JC-001') : null;
+---
+{promoOn && aff && (
+  <aside class="promo-banner" aria-label="商业推广展示">
+    <div style="flex:1;min-width:240px;">
+      <span class="promo-banner-tag">
+        <Icon name="spark" size={13} />
+        {BANNER_DISCLOSURE}
+      </span>
+      <h2 style="font-size:1.35rem;font-weight:900;margin:0 0 4px;">光速云</h2>
+      <p style="font-size:0.92rem;color:#EFE6FF;margin:0;">
+        查看套餐与设备限制 · 具体规则以套餐说明为准（独立商业展示，不影响设备匹配与客观排序）
+      </p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+      <a href="/brands/guangsuyun/" class="btn btn-yellow">
+        查看套餐与设备限制
+        <Icon name="arrow" size={16} />
+      </a>
+      {aff.registerUrl && (
+        <a
+          href={aff.registerUrl}
+          target="_blank"
+          rel="nofollow sponsored noopener"
+          class="btn"
+          style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);"
+        >
+          前往官方入口
+          <Icon name="external" size={15} />
+        </a>
+      )}
+    </div>
+  </aside>
+)}

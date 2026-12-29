@@ -1,0 +1,54 @@
+---
+import Logo from '../brand/Logo.astro';
+import { FOOTER_LINKS } from '../../lib/navigation';
+import { SITE_CONFIG } from '../../lib/site-config';
+---
+<footer class="site-footer">
+  <picture>
+    <source srcset="/images/footer-scene.avif" type="image/avif" />
+    <source srcset="/images/footer-scene.webp" type="image/webp" />
+    <img
+      src="/images/footer-scene.webp"
+      alt="紫色火箭与多设备云端插画"
+      class="footer-scene-bg"
+      width="1120"
+      height="480"
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+
+  <div class="footer-grid">
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <Logo size={36} />
+        <div>
+          <strong style="color:var(--purple-deep);font-size:1.1rem;display:block;line-height:1.15;">{SITE_CONFIG.nameZh} {SITE_CONFIG.nameEn}</strong>
+          <span style="font-size:0.78rem;color:var(--text-muted);">{SITE_CONFIG.domain}</span>
+        </div>
+      </div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);max-width:300px;margin-bottom:10px;">
+        面向全球中文用户的设备匹配、客户端兼容性、套餐资格核对与网络使用指南平台。
+      </p>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin:0;">
+        站长联系与资料纠错：<a href="/contact/">{SITE_CONFIG.telegram}</a>
+      </p>
+    </div>
+
+    {FOOTER_LINKS.map((col) => (
+      <div class="footer-col">
+        <h4>{col.title}</h4>
+        <ul>
+          {col.links.map((lk) => (
+            <li><a href={lk.href}>{lk.label}</a></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+
+  <div class="footer-bottom">
+    <span>© 2026 {SITE_CONFIG.nameZh} ({SITE_CONFIG.domain}) · 资料更新于 {SITE_CONFIG.dataUpdatedAt}</span>
+    <span>客观匹配与商业推广物理分离 · 部分推广链接可能带来佣金 · 详见<a href="/disclosure/">推广披露</a></span>
+  </div>
+</footer>

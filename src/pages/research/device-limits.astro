@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS, RESEARCH_SUMMARY } from '../../lib/data';
+import { SITE_CONFIG } from '../../lib/site-config';
+import { Content as DeepContent } from '../../content/topics-deep/research-device.md';
+const dev = RESEARCH_SUMMARY.deviceLimitSurvey.breakdown as Record<string, number>;
+const bars = [
+  { label: '未注明（冻结不推无限）', count: dev.unknown ?? 0, color: '#9B6BE8' },
+  { label: '商家声称不限设备', count: dev.unlimited_claim ?? 0, color: '#FFD65A' },
+  { label: '明确标注设备台数', count: dev.device_limited ?? 0, color: '#7938DB' },
+  { label: '资料分歧（已冻结）', count: dev.conflict ?? 0, color: '#B42318' },
+];
+const maxVal = Math.max(...bars.map((b) => b.count));
+const limitedBrands = BRANDS.filter((b) => b.deviceRule.status === 'device_limited');
+---
+<BaseLayout
+  title="研究二：79家机场品牌设备限制调查 - 加速测"
+  description="严格区分明确设备上限、商家声称不限、未注明与资料冲突冻结四类状态，统计 79 家授权品牌的设备规则覆盖率。"
+  canonicalPath="/research/device-limits/"
+  pageType="Article"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  extraSchemas={[{
+    '@type': 'Dataset',
+    name: '加速测 79 家机场设备限制调查数据集',
+    description: '从授权品牌数据库第 13 区提取并复核的设备规则状态统计。',
+    dateModified: SITE_CONFIG.dataUpdatedAt,
+    isAccessibleForFree: true,
+  }]}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '原创研究', href: '/research/' },
+    { name: '设备限制调查', href: '/research/device-limits/' },
+  ]}
+>
+  <section class="card-purple">
+    <span class="badge badge-purple">研究二 · Dataset 已复算</span>
+    <h1 style="margin-top:8px;">设备限制调查：近半数样本未注明，绝不能默认无限</h1>
+    <p class="lead">对 79 家授权品牌原始设备字段进行严格规则提取。未注明状态单独计数，JC-054（千速喵）存在字段分歧已冻结。</p>
+  </section>
+
+  <section class="card" style="margin-top:18px;">
+    <h2 style="margin-top:0;">79 家品牌设备规则状态分布</h2>
+    <div style="overflow-x:auto;">
+      <svg width="680" height="230" viewBox="0 0 680 230" role="img" aria-label="79家品牌设备限制状态分布图" style="max-width:100%;height:auto;">
+        {bars.map((b, i) => {
+          const y = 24 + i * 50;
+          const w = Math.max(8, Math.round((b.count / maxVal) * 360));
+          return (
+            <g>
+              <text x="8" y={y + 21} font-size="13" fill="#292239" font-weight="700">{b.label}</text>
+              <rect x="200" y={y} width="360" height="30" rx="10" fill="#F5EFFF" />
+              <rect x="200" y={y} width={w} height="30" rx="10" fill={b.color} />
+              <text x={210 + w} y={y + 21} font-size="13" fill="#48158F" font-weight="800">{b.count} 家</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  </section>
+
+  <article class="prose-body" style="margin-top:18px;">
+    <DeepContent />
+  </article>
+
+  <section class="card" style="margin-top:18px;">
+    <h2 style="margin-top:0;">明确标注具体设备台数的品牌样本（{limitedBrands.length} 家）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>编号</th><th>品牌名称</th><th>记载设备上限</th><th>原文摘录</th></tr></thead>
+        <tbody>
+          {limitedBrands.map((b) => (
+            <tr>
+              <td style="font-family:var(--font-mono);font-size:0.82rem;">{b.id}</td>
+              <td><strong>{b.name}</strong></td>
+              <td><span class="badge badge-purple">{b.deviceRule.deviceBindLimit} 台</span></td>
+              <td style="font-size:0.86rem;color:var(--text-secondary);">{b.deviceRule.rawText}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>

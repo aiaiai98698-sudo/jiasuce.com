@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CLIENTS, formatPlatformZh, maintenanceLabelZh } from '../../lib/data';
+---
+<BaseLayout
+  title="客户端兼容性查询工具 - 按平台、内核与订阅格式筛选 - 加速测"
+  description="交互式查询 28 款代理客户端与核心内核的平台覆盖、支持配置格式及维护状态。"
+  canonicalPath="/tools/compatibility/"
+  pageType="WebApplication"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '实用工具', href: '/tools/' }, { name: '客户端兼容性', href: '/tools/compatibility/' }]}
+>
+  <section class="card-purple">
+    <h1 style="margin-top:0;">客户端兼容性查询</h1>
+    <p class="lead">注意：某平台存在客户端软件不等于所有历史版本均兼容某一机场套餐协议，导入前仍须核对内核版本与订阅格式。</p>
+    <div class="field-grid" style="margin-top:14px;">
+      <div class="field">
+        <label for="tc-os">操作系统</label>
+        <select id="tc-os">
+          <option value="all">全部平台</option>
+          <option value="windows">Windows</option>
+          <option value="macos">macOS</option>
+          <option value="android">Android</option>
+          <option value="ios">iOS</option>
+          <option value="linux">Linux</option>
+          <option value="router">路由器 / OpenWrt</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="tc-core">核心内核</label>
+        <select id="tc-core">
+          <option value="all">全部内核</option>
+          <option value="Mihomo">Mihomo</option>
+          <option value="sing-box">sing-box</option>
+          <option value="Xray">Xray</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="tc-format">订阅/配置格式</label>
+        <select id="tc-format">
+          <option value="all">全部格式</option>
+          <option value="Clash YAML">Clash YAML</option>
+          <option value="V2Ray/Base64">V2Ray / Base64</option>
+          <option value="sing-box JSON">sing-box JSON</option>
+        </select>
+      </div>
+    </div>
+    <p id="tc-count" style="margin:12px 0 0;font-size:0.86rem;color:var(--text-secondary);">共 {CLIENTS.length} 款记录</p>
+  </section>
+
+  <section class="table-wrap" style="margin-top:18px;">
+    <table id="tc-table">
+      <thead><tr><th>客户端</th><th>支持平台</th><th>内核</th><th>常见格式</th><th>维护状态</th><th>核验</th></tr></thead>
+      <tbody>
+        {CLIENTS.map((c) => (
+          <tr data-platforms={c.platforms.join(',')} data-cores={c.cores.join(',')} data-formats={c.formats.join(',')}>
+            <td><a href={c.url} style="font-weight:800;">{c.name}</a></td>
+            <td>{c.platforms.map(formatPlatformZh).join(' / ')}</td>
+            <td>{c.cores.join(' / ')}</td>
+            <td>{c.formats.join('、')}</td>
+            <td><span class={`badge ${c.maintenanceStatus === 'maintained' ? 'badge-ok' : 'badge-warn'}`}>{maintenanceLabelZh(c.maintenanceStatus)}</span></td>
+            <td><span class="badge badge-neutral">未真机实测</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const os = document.getElementById('tc-os');
+      const core = document.getElementById('tc-core');
+      const fmt = document.getElementById('tc-format');
+      const cnt = document.getElementById('tc-count');
+      const rows = Array.from(document.querySelectorAll('#tc-table tbody tr'));
+      function apply() {
+        let shown = 0;
+        for (const r of rows) {
+          const okO = os.value === 'all' || (r.dataset.platforms || '').split(',').includes(os.value);
+          const okC = core.value === 'all' || (r.dataset.cores || '').includes(core.value);
+          const okF = fmt.value === 'all' || (r.dataset.formats || '').includes(fmt.value);
+          const v = okO && okC && okF;
+          r.style.display = v ? '' : 'none';
+          if (v) shown++;
+        }
+        cnt.textContent = shown === 0 ? '无匹配组合，请放宽内核或格式条件。' : `匹配 ${shown} / ${rows.length} 款客户端`;
+      }
+      [os, core, fmt].forEach((el) => el && el.addEventListener('change', apply));
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,9 @@
+---
+import TopicPage from '../../components/article/TopicPage.astro';
+import { TOPIC_PAGES } from '../../lib/topics-data';
+import { Content as DeepOffers, getHeadings } from '../../content/topics-deep/offers.md';
+const d = TOPIC_PAGES['offers'];
+---
+<TopicPage {...d} canonicalPath="/offers/" deepHeadings={getHeadings()}>
+  <DeepOffers slot="deep" />
+</TopicPage>

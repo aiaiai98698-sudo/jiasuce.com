@@ -1,0 +1,368 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { NAV_GROUPS } from '../../lib/navigation';
+---
+<BaseLayout
+  title="全站多维搜索（页面、章节、79品牌、560套餐、28客户端） - 加速测 JiasuCe"
+  description="同步检索加速测全站 200+ 页面与章节（Pagefind）、79 家品牌档案、560 条套餐报价与 28 款代理客户端。"
+  canonicalPath="/search/"
+  noindex={true}
+  searchExclude={true}
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '站内搜索', href: '/search/' }]}
+>
+  <section class="card-purple">
+    <h1 style="margin-top:0;">全站多维站内搜索</h1>
+    <p class="lead">
+      一次输入，同步检索全站页面与章节（Pagefind）、<strong>79 家品牌档案</strong>、<strong>560 条套餐记录</strong>与 <strong>28 款客户端</strong>，支持分类过滤、URL 状态同步与浏览器后退恢复。
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+      <input
+        id="pf-search-input"
+        type="search"
+        placeholder="站内搜索：搜索机场、教程、客户端、套餐、使用场景等"
+        style="flex:1;min-width:220px;padding:12px 16px;border-radius:999px;border:1.5px solid var(--purple-border);font-size:0.98rem;"
+        aria-label="站内搜索关键词"
+      />
+      <button type="button" id="pf-search-btn" class="btn btn-primary">搜索</button>
+      <button type="button" id="pf-clear-btn" class="btn btn-secondary">清空</button>
+    </div>
+    <noscript>
+      <div class="callout callout-warn" style="margin-top:12px;">
+        当前浏览器禁用了 JavaScript，Pagefind 实时站内搜索暂不可用。请直接通过下方「快速按栏目浏览」24 个专题入口或 <a href="/sitemap/">HTML 网站地图</a> 查找内容。
+      </div>
+    </noscript>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:0.84rem;align-items:center;">
+      <span style="color:var(--text-muted);">常用检索：</span>
+      {['机场', '光速云', 'Clash', 'Windows', '安卓', '多设备', '不限时', '100GB', '机场价格', '订阅失败', '节点超时', 'VPN区别'].map((kw) => (
+        <button type="button" class="badge badge-purple" style="border:none;cursor:pointer;" data-quick-q={kw}>{kw}</button>
+      ))}
+    </div>
+  </section>
+
+  <!-- Live multi-tab result switcher -->
+  <section id="pf-tabs-wrap" style="margin-top:16px;display:none;">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;" role="tablist" aria-label="搜索结果维度">
+      <button type="button" class="btn btn-primary pf-tab" data-tab="pages" style="padding:7px 14px;font-size:0.85rem;">页面与章节 (<span id="cnt-pages">0</span>)</button>
+      <button type="button" class="btn btn-secondary pf-tab" data-tab="brands" style="padding:7px 14px;font-size:0.85rem;">品牌档案 (<span id="cnt-brands">0</span>)</button>
+      <button type="button" class="btn btn-secondary pf-tab" data-tab="plans" style="padding:7px 14px;font-size:0.85rem;">套餐报价 (<span id="cnt-plans">0</span>)</button>
+      <button type="button" class="btn btn-secondary pf-tab" data-tab="clients" style="padding:7px 14px;font-size:0.85rem;">客户端 (<span id="cnt-clients">0</span>)</button>
+    </div>
+    <div id="pf-cat-filters" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+      <button type="button" class="badge badge-yellow pf-cat" data-cat="all" style="border:none;cursor:pointer;padding:5px 11px;">全部分类</button>
+      <button type="button" class="badge badge-neutral pf-cat" data-cat="brands" style="border:none;cursor:pointer;padding:5px 11px;">品牌档案</button>
+      <button type="button" class="badge badge-neutral pf-cat" data-cat="articles" style="border:none;cursor:pointer;padding:5px 11px;">深度指南</button>
+      <button type="button" class="badge badge-neutral pf-cat" data-cat="clients" style="border:none;cursor:pointer;padding:5px 11px;">客户端</button>
+      <button type="button" class="badge badge-neutral pf-cat" data-cat="topics" style="border:none;cursor:pointer;padding:5px 11px;">核心专题/工具</button>
+    </div>
+  </section>
+
+  <section id="pf-status" style="margin-top:14px;font-size:0.9rem;color:var(--text-secondary);" aria-live="polite"></section>
+  <section id="pf-results" style="margin-top:12px;display:flex;flex-direction:column;gap:12px;"></section>
+  <div id="pf-more-wrap" style="margin-top:14px;text-align:center;display:none;">
+    <button type="button" id="pf-load-more" class="btn btn-secondary">加载更多结果</button>
+    <button type="button" id="pf-load-all" class="btn btn-ghost" style="margin-left:8px;">显示全部</button>
+  </div>
+
+  <section class="card" style="margin-top:26px;">
+    <h2 style="margin-top:0;">快速按栏目浏览（无脚本备用导航）</h2>
+    <div class="grid-3">
+      {NAV_GROUPS.map((g) => (
+        <div>
+          <h3 style="margin-top:0;">{g.title}</h3>
+          <ul style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px;">
+            {g.items.map((item) => (
+              <li><a href={item.href}>{item.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const input = document.getElementById('pf-search-input');
+      const btn = document.getElementById('pf-search-btn');
+      const clearBtn = document.getElementById('pf-clear-btn');
+      const statusEl = document.getElementById('pf-status');
+      const resultsEl = document.getElementById('pf-results');
+      const tabsWrap = document.getElementById('pf-tabs-wrap');
+      const catFilters = document.getElementById('pf-cat-filters');
+      const moreWrap = document.getElementById('pf-more-wrap');
+      const loadMoreBtn = document.getElementById('pf-load-more');
+      const loadAllBtn = document.getElementById('pf-load-all');
+
+      const VALID_TABS = new Set(['pages', 'brands', 'plans', 'clients']);
+      const VALID_CATS = new Set(['all', 'brands', 'articles', 'clients', 'topics']);
+
+      let pagefindPromise = null;
+      let entitiesPromise = null;
+      let activeTab = 'pages';
+      let activeCat = 'all';
+      let pageResultsRaw = [];
+      let loadedPageItems = [];
+      let matchedBrands = [];
+      let matchedPlans = [];
+      let matchedClients = [];
+      let showLimit = 25;
+      let lastQuery = '';
+
+      async function loadEntities() {
+        if (!entitiesPromise) {
+          entitiesPromise = fetch('/data/search-entities.json')
+            .then((r) => (r.ok ? r.json() : { brands: [], plans: [], clients: [] }))
+            .catch(() => ({ brands: [], plans: [], clients: [] }));
+        }
+        return entitiesPromise;
+      }
+
+      async function loadPagefind() {
+        if (!pagefindPromise) {
+          pagefindPromise = import('/pagefind/pagefind.js').then(async (mod) => {
+            await mod.init();
+            return mod;
+          });
+        }
+        return pagefindPromise;
+      }
+
+      function syncUrlState() {
+        const params = new URLSearchParams();
+        if (lastQuery) {
+          params.set('q', lastQuery);
+          if (activeTab !== 'pages') params.set('tab', activeTab);
+          if (activeTab === 'pages' && activeCat !== 'all') params.set('cat', activeCat);
+        }
+        const qs = params.toString();
+        const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+        if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+          window.history.replaceState({ q: lastQuery, tab: activeTab, cat: activeCat }, '', nextUrl);
+        }
+      }
+
+      function esc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function urlCategory(url) {
+        if (url.startsWith('/brands/')) return 'brands';
+        if (url.startsWith('/articles/')) return 'articles';
+        if (url.startsWith('/clients/')) return 'clients';
+        return 'topics';
+      }
+
+      function updateTabStyles() {
+        document.querySelectorAll('.pf-tab').forEach((t) => {
+          const on = t.getAttribute('data-tab') === activeTab;
+          t.className = `btn ${on ? 'btn-primary' : 'btn-secondary'} pf-tab`;
+        });
+        catFilters.style.display = activeTab === 'pages' ? 'flex' : 'none';
+        document.querySelectorAll('.pf-cat').forEach((c) => {
+          const on = c.getAttribute('data-cat') === activeCat;
+          c.className = `badge ${on ? 'badge-yellow' : 'badge-neutral'} pf-cat`;
+        });
+      }
+
+      async function renderActiveTab() {
+        updateTabStyles();
+        resultsEl.innerHTML = '';
+        moreWrap.style.display = 'none';
+
+        if (activeTab === 'pages') {
+          const targetFetch = activeCat === 'all' ? Math.min(showLimit, pageResultsRaw.length) : pageResultsRaw.length;
+          while (loadedPageItems.length < targetFetch) {
+            const batch = pageResultsRaw.slice(loadedPageItems.length, Math.min(loadedPageItems.length + 30, targetFetch));
+            const hydrated = await Promise.all(batch.map((r) => r.data()));
+            loadedPageItems.push(...hydrated);
+          }
+          const filtered = activeCat === 'all' ? loadedPageItems : loadedPageItems.filter((d) => urlCategory(d.url) === activeCat);
+          const totalInPool = activeCat === 'all' ? pageResultsRaw.length : filtered.length;
+          const slice = filtered.slice(0, showLimit);
+          if (slice.length === 0) {
+            resultsEl.innerHTML = `<div class="callout">该分类下暂无匹配页面，可切换上方其他标签或清空分类筛选。</div>`;
+            return;
+          }
+          for (const d of slice) {
+            const card = document.createElement('article');
+            card.className = 'card';
+            card.style.padding = '16px 20px';
+            const title = esc((d.meta && d.meta.title) || d.url);
+            const url = esc(d.url);
+            const subs = (d.sub_results || [])
+              .filter((sr) => sr.url && sr.url !== d.url && sr.title)
+              .slice(0, 3)
+              .map((sr) => `<a href="${esc(sr.url)}" class="badge badge-purple" style="font-size:0.74rem;">§ ${esc(sr.title)}</a>`)
+              .join(' ');
+            card.innerHTML = `<h3 style="margin:0 0 6px;"><a href="${url}">${title}</a></h3>
+              <p style="margin:0 0 6px;font-size:0.9rem;color:var(--text-secondary);">${d.excerpt || ''}</p>
+              ${subs ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">${subs}</div>` : ''}
+              <div style="font-size:0.76rem;color:var(--text-muted);">${url}</div>`;
+            resultsEl.appendChild(card);
+          }
+          if (slice.length < totalInPool) {
+            moreWrap.style.display = 'block';
+            loadMoreBtn.textContent = `加载更多（当前已展示 ${slice.length} / ${totalInPool} 页）`;
+          }
+        } else if (activeTab === 'brands') {
+          const slice = matchedBrands.slice(0, showLimit);
+          if (!slice.length) {
+            resultsEl.innerHTML = `<div class="callout">无匹配品牌档案。</div>`;
+            return;
+          }
+          for (const b of slice) {
+            const card = document.createElement('article');
+            card.className = 'card';
+            card.style.padding = '14px 18px';
+            card.innerHTML = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">
+              <h3 style="margin:0;"><a href="${esc(b.url)}">${esc(b.name)}（${esc(b.id)}）</a></h3>
+              <span class="badge ${b.promoGroup ? 'badge-purple' : 'badge-neutral'}">${b.promoGroup ? '推广资料组' : '非推广档案'} · ${b.planCount} 条套餐</span>
+            </div>
+            <p style="margin:6px 0 0;font-size:0.88rem;color:var(--text-secondary);">研究方向：${esc(b.angle)} · 设备规则：${esc(b.device)}</p>`;
+            resultsEl.appendChild(card);
+          }
+          if (slice.length < matchedBrands.length) {
+            moreWrap.style.display = 'block';
+            loadMoreBtn.textContent = `加载更多品牌（${slice.length} / ${matchedBrands.length}）`;
+          }
+        } else if (activeTab === 'plans') {
+          const slice = matchedPlans.slice(0, showLimit);
+          if (!slice.length) {
+            resultsEl.innerHTML = `<div class="callout">无匹配套餐记录，可尝试输入「100GB」「不限时」「年」「月」或品牌名。</div>`;
+            return;
+          }
+          for (const p of slice) {
+            const card = document.createElement('article');
+            card.className = 'card';
+            card.style.padding = '14px 18px';
+            card.innerHTML = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">
+              <div><a href="${esc(p.url)}" style="font-weight:800;">${esc(p.brandName)}</a> · <strong>${esc(p.name)}</strong> <span style="font-size:0.78rem;color:var(--text-muted);">(${esc(p.id)})</span></div>
+              ${p.conflict ? '<span class="badge badge-bad">冲突冻结</span>' : '<span class="badge badge-ok">已入库</span>'}
+            </div>
+            <p style="margin:6px 0 0;font-size:0.86rem;color:var(--text-secondary);">价格：<strong>${esc(p.price)}</strong> · 流量：${esc(p.quota)}</p>`;
+            resultsEl.appendChild(card);
+          }
+          if (slice.length < matchedPlans.length) {
+            moreWrap.style.display = 'block';
+            loadMoreBtn.textContent = `加载更多套餐（${slice.length} / ${matchedPlans.length}）`;
+          }
+        } else if (activeTab === 'clients') {
+          const slice = matchedClients.slice(0, showLimit);
+          if (!slice.length) {
+            resultsEl.innerHTML = `<div class="callout">无匹配客户端，可尝试输入「Clash」「Mihomo」「sing-box」「iOS」「Windows」。</div>`;
+            return;
+          }
+          for (const c of slice) {
+            const card = document.createElement('article');
+            card.className = 'card';
+            card.style.padding = '14px 18px';
+            card.innerHTML = `<h3 style="margin:0 0 4px;"><a href="${esc(c.url)}">${esc(c.name)}</a></h3>
+              <p style="margin:0;font-size:0.86rem;color:var(--text-secondary);">平台：${esc(c.platforms)} · 内核：${esc(c.cores)} · ${esc(c.q)}</p>`;
+            resultsEl.appendChild(card);
+          }
+        }
+      }
+
+      async function runSearch(rawQ, opts = {}) {
+        const q = (rawQ || '').trim();
+        lastQuery = q;
+        showLimit = 25;
+        activeCat = opts.cat && VALID_CATS.has(opts.cat) ? opts.cat : 'all';
+        loadedPageItems = [];
+        pageResultsRaw = [];
+        resultsEl.innerHTML = '';
+        moreWrap.style.display = 'none';
+
+        if (!q) {
+          activeTab = 'pages';
+          tabsWrap.style.display = 'none';
+          statusEl.textContent = '请输入关键词后搜索（如：机场、光速云、Clash、不限时、100GB、多设备、订阅失败）。';
+          if (opts.syncUrl !== false) syncUrlState();
+          return;
+        }
+
+        statusEl.textContent = `正在检索「${q}」…`;
+        const [entities, pfRes] = await Promise.all([
+          loadEntities(),
+          loadPagefind().then((pf) => pf.search(q)).catch(() => null),
+        ]);
+
+        const ql = q.toLowerCase();
+        const isBroadAirport = ql === '机场' || ql === '机场推荐' || ql === '机场套餐';
+        matchedBrands = isBroadAirport
+          ? (entities.brands || [])
+          : (entities.brands || []).filter((b) => `${b.id} ${b.name} ${b.slug} ${b.angle} ${b.device} ${b.route}`.toLowerCase().includes(ql));
+        matchedPlans = isBroadAirport
+          ? (entities.plans || [])
+          : (entities.plans || []).filter((p) => `${p.id} ${p.brandName} ${p.name} ${p.price} ${p.quota}`.toLowerCase().includes(ql));
+        matchedClients = (entities.clients || []).filter((c) => `${c.id} ${c.name} ${c.platforms} ${c.cores} ${c.q}`.toLowerCase().includes(ql));
+        pageResultsRaw = pfRes ? (pfRes.results || []) : [];
+
+        const totalAll = pageResultsRaw.length + matchedBrands.length + matchedPlans.length + matchedClients.length;
+        document.getElementById('cnt-pages').textContent = String(pageResultsRaw.length);
+        document.getElementById('cnt-brands').textContent = String(matchedBrands.length);
+        document.getElementById('cnt-plans').textContent = String(matchedPlans.length);
+        document.getElementById('cnt-clients').textContent = String(matchedClients.length);
+
+        if (totalAll === 0) {
+          tabsWrap.style.display = 'none';
+          statusEl.textContent = `未找到与「${q}」匹配的内容，请尝试更换关键词或浏览下方导航。`;
+          if (opts.syncUrl !== false) syncUrlState();
+          return;
+        }
+
+        tabsWrap.style.display = 'block';
+        if (opts.tab && VALID_TABS.has(opts.tab)) {
+          activeTab = opts.tab;
+        } else if (pageResultsRaw.length === 0) {
+          if (matchedBrands.length > 0) activeTab = 'brands';
+          else if (matchedPlans.length > 0) activeTab = 'plans';
+          else activeTab = 'clients';
+        } else {
+          activeTab = 'pages';
+        }
+
+        statusEl.textContent = `共找到 ${pageResultsRaw.length} 个相关页面、${matchedBrands.length} 家品牌档案、${matchedPlans.length} 条套餐记录、${matchedClients.length} 款客户端：`;
+        if (opts.syncUrl !== false) syncUrlState();
+        await renderActiveTab();
+      }
+
+      function restoreFromUrl() {
+        const sp = new URLSearchParams(window.location.search);
+        const q = sp.get('q') || '';
+        const tab = sp.get('tab') || '';
+        const cat = sp.get('cat') || 'all';
+        input.value = q;
+        runSearch(q, { tab, cat, syncUrl: false });
+      }
+
+      input && input.addEventListener('focus', () => { loadEntities(); }, { once: true });
+      btn && btn.addEventListener('click', () => runSearch(input.value));
+      clearBtn && clearBtn.addEventListener('click', () => { input.value = ''; runSearch(''); input.focus(); });
+      input && input.addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(input.value); });
+      document.querySelectorAll('[data-quick-q]').forEach((el) => {
+        el.addEventListener('click', () => { input.value = el.getAttribute('data-quick-q') || ''; runSearch(input.value); });
+      });
+      document.querySelectorAll('.pf-tab').forEach((t) => {
+        t.addEventListener('click', () => {
+          activeTab = t.getAttribute('data-tab') || 'pages';
+          showLimit = 25;
+          syncUrlState();
+          renderActiveTab();
+        });
+      });
+      document.querySelectorAll('.pf-cat').forEach((c) => {
+        c.addEventListener('click', () => {
+          activeCat = c.getAttribute('data-cat') || 'all';
+          showLimit = 25;
+          syncUrlState();
+          renderActiveTab();
+        });
+      });
+      loadMoreBtn && loadMoreBtn.addEventListener('click', () => { showLimit += 40; renderActiveTab(); });
+      loadAllBtn && loadAllBtn.addEventListener('click', () => { showLimit = 9999; renderActiveTab(); });
+      window.addEventListener('popstate', restoreFromUrl);
+
+      restoreFromUrl();
+    })();
+  </script>
+</BaseLayout>

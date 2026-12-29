@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/brand/Icon.astro';
+
+const tools = [
+  { label: '设备智能匹配器', href: '/tools/device-match/', icon: 'spark', badge: '核心引擎', desc: '输入系统、设备数、并发、预算与周期偏好，输出 MATCH / CONDITIONAL / UNKNOWN / INCOMPATIBLE 判定与具体原因。' },
+  { label: '客户端兼容性查询', href: '/tools/compatibility/', icon: 'grid', badge: '28 款档案', desc: '按操作系统、内核（Mihomo / sing-box / Xray）与订阅格式筛选对应软件。' },
+  { label: '多设备限制试算', href: '/tools/device-limit/', icon: 'devices', badge: '规则辨析', desc: '严格区分设备绑定数、同时在线 IP 与连接并发，规则未知时输出待确认。' },
+  { label: '流量倍率计算器', href: '/tools/traffic/', icon: 'chart', badge: '防二次乘', desc: '区分实际使用流量与已计费流量，避免把后台已计费值再乘倍率。' },
+  { label: '套餐价格计算器', href: '/tools/cost/', icon: 'tag', badge: '周期拆解', desc: '拆出真实首付、最低周期、实际月付与折算月均，杜绝年付混入月付。' },
+  { label: '测速结果解读器', href: '/tools/speed-analysis/', icon: 'gauge', badge: '指标分析', desc: '输入延迟、抖动、丢包与上下行，按会议/观影/办公给出参考解读。' },
+  { label: '网络故障自查工具', href: '/tools/diagnosis/', icon: 'alert', badge: '排查分支', desc: '根据症状生成核对步骤、预期结果、回退方案与停止条件。' },
+  { label: '品牌横向比较', href: '/compare/', icon: 'scale', badge: '多品牌表', desc: '筛选对比 79 家品牌的设备规则、月付资格、线路声明与未知项。' },
+];
+---
+<BaseLayout
+  title="实用工具中心 - 设备匹配、计算器与故障自查 - 加速测"
+  description="加速测全部 8 个免费浏览器本地工具：设备智能匹配、兼容性查询、设备限制试算、流量倍率、套餐价格、测速解读、故障自查与品牌对比。"
+  canonicalPath="/tools/"
+  pageType="CollectionPage"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '实用工具中心', href: '/tools/' }]}
+>
+  <section class="card-purple">
+    <span class="badge badge-yellow">全部工具默认浏览器本地计算</span>
+    <h1 style="margin-top:8px;">实用工具中心</h1>
+    <p class="lead">不收集账号、密码、订阅地址、令牌或访问记录。所有规则与计算均透明可核验，且与商业推广物理隔离。</p>
+  </section>
+
+  <section class="grid-2" style="margin-top:18px;">
+    {tools.map((t) => (
+      <a href={t.href} class="card" style="display:flex;gap:14px;align-items:flex-start;color:var(--text-main);">
+        <span style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--purple-primary),var(--purple-deep));color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <Icon name={t.icon} size={22} />
+        </span>
+        <div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
+            <strong style="color:var(--purple-deep);font-size:1.05rem;">{t.label}</strong>
+            <span class="badge badge-purple">{t.badge}</span>
+          </div>
+          <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">{t.desc}</p>
+        </div>
+      </a>
+    ))}
+  </section>
+</BaseLayout>

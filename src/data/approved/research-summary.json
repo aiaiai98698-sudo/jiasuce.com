@@ -1,0 +1,93 @@
+{
+  "generatedDate": "2026-12-27",
+  "dataSourceVersion": "V4.1.1 (project_owner verified)",
+  "monthlyEligibility": {
+    "totalPlansWithBranches": 544,
+    "monthlyWithoutAnnual": 241,
+    "annualWithoutMonthly": 72,
+    "bothMonthlyAndAnnual": 58,
+    "neitherMonthlyNorAnnual": 173,
+    "annualTotal": 130,
+    "annualWithoutMonthlyRate": 55.38,
+    "annualWithoutMonthlyBrandHasMonthly": 64,
+    "annualWithoutMonthlyBrandHasMonthlyRate": 88.89,
+    "annualOnlyIdsSample": [
+      "JC-001-P02",
+      "JC-002-P01",
+      "JC-003-P01",
+      "JC-004-P01",
+      "JC-005-P01",
+      "JC-005-P02",
+      "JC-006-P01",
+      "JC-007-P01",
+      "JC-010-P01",
+      "JC-011-P01",
+      "JC-011-P07",
+      "JC-012-P02"
+    ]
+  },
+  "deviceLimitSurvey": {
+    "totalBrands": 79,
+    "breakdown": {
+      "unlimited_claim": 27,
+      "unknown": 35,
+      "device_limited": 16,
+      "conflict": 1
+    },
+    "conflicts": [
+      {
+        "brandId": "JC-054",
+        "name": "LiltPupu 千速喵",
+        "reason": "Section 10 flagged device field divergence"
+      }
+    ]
+  },
+  "clientCompatibility": {
+    "totalClients": 28,
+    "flagshipClients": 10,
+    "byPlatform": {
+      "windows": 10,
+      "macos": 13,
+      "linux": 8,
+      "android": 9,
+      "ios": 11,
+      "router": 4
+    },
+    "byStatus": {
+      "maintained": 23,
+      "verify_required": 5
+    },
+    "brandsWithClientSection": 73,
+    "brandsTotal": 79
+  },
+  "speedtest": {
+    "status": "BLOCKED",
+    "reason": "未取得自有或明确授权的网络性能测试环境，严禁执行未经许可的测速或伪造实测数据。",
+    "validExecutions": 0,
+    "successRate": null
+  },
+  "auditBaselineComparison": {
+    "brands": {
+      "expected": 79,
+      "actual": 79
+    },
+    "promoBrands": {
+      "expected": 34,
+      "actual": 34
+    },
+    "planRecordsNote": {
+      "expectedTextCount": 574,
+      "section05AUniquePlanIds": 560,
+      "section13TableRows": 560,
+      "note": "Section 05A 去重后共 560 个唯一套餐 ID；差异在 DATA-AUDIT.md 中如实记录，以本地复算为准。"
+    },
+    "plansWithBranches": {
+      "expected": 544,
+      "actual": 544
+    },
+    "totalQuoteBranches": {
+      "expected": 716,
+      "actual": 716
+    }
+  }
+}

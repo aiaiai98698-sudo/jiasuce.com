@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/brand/Icon.astro';
+import FaqList from '../../components/article/FaqList.astro';
+import { RESEARCH_SUMMARY } from './_multiple-helper';
+import { Content as PillarContent, getHeadings } from '../../content/pillars/multiple-devices.md';
+import { SITE_CONFIG } from '../../lib/site-config';
+
+const headings = getHeadings().filter((h) => h.depth === 2);
+const me = RESEARCH_SUMMARY.monthlyEligibility;
+const dev = RESEARCH_SUMMARY.deviceLimitSurvey.breakdown as Record<string, number>;
+
+const faqs = [
+  {
+    question: '一个机场可以同时使用几台设备？',
+    answer: '没有全行业统一答案，取决于具体套餐条款。在加速测导入的 79 家品牌档案中，16 家明确标注具体设备数上限，27 家商家声称不限设备（未经实测），35 家未注明（不能默认为无限），1 家存在资料分歧并已冻结。',
+  },
+  {
+    question: '手机和电脑能否共用一个机场订阅？',
+    answer: '在规则允许的合理自用范围内通常可以共用同一份订阅，但需要注意两点：如果两者同时处于移动数据与宽带两个不同公网地址下，会占用两个同时在线地址名额；建议优先使用同系列内核与规则模式并避免过激的自动更新频率。',
+  },
+  {
+    question: '机场限制设备数还是在线 IP 数有什么区别？',
+    answer: '设备绑定数限制的是可以关联/登录该账号的终端总数，哪怕不在线也可能占名额；在线 IP 数限制的是同一时间接入节点的独特公网出口数量，家庭同一路由下多台设备可能共享一个出口 IP，但移动数据加宽带并发会占两个。',
+  },
+  {
+    question: '为什么测速很快但多设备视频会议还是卡顿？',
+    answer: '测速软件主要反映大文件多线程吞吐峰值，而视频会议更敏感于往返延迟抖动、丢包率与家庭宽带上行挤占。同时检查是否误开全局模式导致国内会议流量绕行海外节点。',
+  },
+  {
+    question: '年付折算月均 8 元和真实月付有什么区别？',
+    answer: '折算月均是年付总额除以 12 的参考值，不等于支持单月购买。在本站 544 个可拆报价分支的套餐中，130 个含年付记录的套餐有 72 个（55.38%）未见同套餐月付分支，下单前必须核对真实首付与最低付款周期。',
+  },
+];
+---
+<BaseLayout
+  title="多设备机场怎么选？手机、电脑、平板与家庭网络同时使用完整指南 - 加速测"
+  description="S++ 核心支柱指南：系统拆解多设备需求分类、设备绑定与在线IP区别、手机电脑共用策略、主路由与旁路由取舍、全平台客户端兼容、流量估算与倍率、套餐成本、远程办公会议、隐私边界及六步故障回退。"
+  canonicalPath="/devices/multiple/"
+  pageType="Article"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  faqs={faqs}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '设备与场景', href: '/devices/' },
+    { name: '多设备机场指南', href: '/devices/multiple/' },
+  ]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+      <span class="badge badge-yellow">S++ 核心支柱 · P0</span>
+      <span class="badge badge-purple">16 章原创完整指南</span>
+      <span class="badge badge-neutral">更新于 {SITE_CONFIG.dataUpdatedAt}</span>
+    </div>
+    <h1 style="margin-top:0;">多设备机场怎么选？手机、电脑、平板与家庭网络同时使用完整指南</h1>
+    <p class="lead">
+      本文从真实多设备拓扑与工程排错视角出发，把「设备数量」「同时在线地址」「连接并发」「客户端兼容」「流量倍率」与「真实首付」彻底拆开讲清，帮助你避免买错限制或误信折算月均。
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+      <a href="/tools/device-match/" class="btn btn-primary">
+        <Icon name="spark" size={16} />
+        打开设备智能匹配器
+      </a>
+      <a href="/tools/device-limit/" class="btn btn-secondary">
+        <Icon name="devices" size={16} />
+        多设备限制试算
+      </a>
+      <a href="/tools/traffic/" class="btn btn-ghost">
+        <Icon name="chart" size={16} />
+        流量倍率计算器
+      </a>
+    </div>
+  </section>
+
+  <!-- Key Grounded Stats Snapshot (excluded from prose Han count as table/figure) -->
+  <section class="grid-4" style="margin-top:18px;" data-pagefind-ignore="all" aria-label="数据库关键复算数据">
+    <div class="card" style="padding:16px;">
+      <div style="font-size:0.78rem;color:var(--text-muted);">明确标注设备上限</div>
+      <div style="font-size:1.6rem;font-weight:900;color:var(--purple-deep);">{dev.device_limited ?? 0} 家</div>
+      <div style="font-size:0.76rem;color:var(--text-secondary);">79 家授权品牌库</div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <div style="font-size:0.78rem;color:var(--text-muted);">商家声称不限设备</div>
+      <div style="font-size:1.6rem;font-weight:900;color:var(--purple-deep);">{dev.unlimited_claim ?? 0} 家</div>
+      <div style="font-size:0.76rem;color:var(--text-secondary);">待实测 · 需核条款</div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <div style="font-size:0.78rem;color:var(--text-muted);">未注明（冻结不推无限）</div>
+      <div style="font-size:1.6rem;font-weight:900;color:var(--status-warn);">{dev.unknown ?? 0} 家</div>
+      <div style="font-size:0.76rem;color:var(--text-secondary);">另有 {dev.conflict ?? 0} 家冲突</div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <div style="font-size:0.78rem;color:var(--text-muted);">年付未见同套餐月付</div>
+      <div style="font-size:1.6rem;font-weight:900;color:var(--purple-deep);">{me.annualWithoutMonthly}/{me.annualTotal}</div>
+      <div style="font-size:0.76rem;color:var(--text-secondary);">占比 {me.annualWithoutMonthlyRate}%（样本）</div>
+    </div>
+  </section>
+
+  <!-- TOC (excluded from body Han count) -->
+  <nav class="card" style="margin-top:18px;padding:16px 20px;" aria-label="十六章快速导航" data-pagefind-ignore="all">
+    <strong style="font-size:0.88rem;color:var(--purple-deep);display:block;margin-bottom:10px;">全文十六章目录</strong>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;">
+      {headings.map((h) => (
+        <a href={`#${h.slug}`} style="font-size:0.84rem;color:var(--text-secondary);padding:4px 8px;border-radius:8px;background:var(--bg-elevated);border:1px solid #F0E6FF;">
+          {h.text}
+        </a>
+      ))}
+    </div>
+  </nav>
+
+  <!-- Main S++ Pillar Prose -->
+  <article class="prose-body pillar-article" style="margin-top:18px;" data-pillar="multiple-devices">
+    <PillarContent />
+  </article>
+
+  <FaqList title="多设备机场常见问题" faqs={faqs} />
+
+  <section class="card" style="margin-top:20px;" data-pagefind-ignore="all">
+    <h2 style="margin-top:0;">延伸核对与下一步工具</h2>
+    <div class="grid-3">
+      <a href="/research/device-limits/" class="card" style="padding:14px;">
+        <strong style="color:var(--purple-deep);display:block;">设备限制调查报告</strong>
+        <span style="font-size:0.82rem;color:var(--text-muted);">查看 79 家品牌原始设备字段分布与冲突项</span>
+      </a>
+      <a href="/research/monthly-eligibility/" class="card" style="padding:14px;">
+        <strong style="color:var(--purple-deep);display:block;">套餐月付资格研究</strong>
+        <span style="font-size:0.82rem;color:var(--text-muted);">核对折算月均与真实月付的样本差异</span>
+      </a>
+      <a href="/clients/" class="card" style="padding:14px;">
+        <strong style="color:var(--purple-deep);display:block;">28 款客户端大全</strong>
+        <span style="font-size:0.82rem;color:var(--text-muted);">按操作系统、内核与订阅格式查询</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

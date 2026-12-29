@@ -1,0 +1,35 @@
+---
+import PlatformClientsPage from '../../components/article/PlatformClientsPage.astro';
+import { Content as DeepContent } from '../../content/topics-deep/platform-router.md';
+---
+<PlatformClientsPage
+  platformKey="router"
+  title="路由器与 OpenWrt 机场客户端大全｜OpenClash、PassWall2、Nikki、HomeProxy - 加速测"
+  h1="路由器 / OpenWrt 代理客户端大全：主路由与旁路由选型核对"
+  description="汇总 OpenWrt 路由器四大主流代理插件（OpenClash、PassWall2、Nikki、HomeProxy）及核心差异，提醒硬件算力、家庭断网风险与旁路由隔离原则。"
+  lead="路由器端透明代理能覆盖电视盒子、游戏机和无法安装软件的智能设备，但也把单点故障的影响面扩大到了全家人。动手前请先评估硬件算力与回退方案。"
+  summaryBox="OpenClash 与 Nikki 围绕 Mihomo 内核，HomeProxy 围绕 sing-box 内核，PassWall2 支持 Xray/sing-box。普通家庭优先建议旁路由隔离部署，务必保留一键切回主路由网关的回退笔记。"
+  sections={[
+    {
+      id: 'router-cores',
+      heading: 'OpenWrt 四大插件的内核与定位差异',
+      paragraphs: [
+        '在 OpenWrt / ImmortalWrt 生态中，<strong>OpenClash</strong> 历史最久、可视化设置项最为全面，适合习惯 Clash YAML 规则体系的用户；<strong>Nikki</strong> 同样面向 Mihomo 内核但架构更为精简现代；<strong>HomeProxy</strong> 深度绑定 sing-box 内核与 ImmortalWrt 原生生态；<strong>PassWall2</strong> 则兼顾 Xray 与 sing-box，对传统节点与多协议场景支持灵活。',
+        '务必注意路由器闪存（ROM）与运行内存（RAM）容量：百元级老旧硬路由往往无法承受大型分流规则集与高吞吐加解密负载，强行安装会导致频繁死机重启。',
+      ],
+    },
+    {
+      id: 'router-safety',
+      heading: '家庭部署黄金原则：先旁路由隔离，不做“全家断网实验”',
+      paragraphs: [
+        '将代理直接装在承担全家宽带拨号的主路由上时，任何一次内核升级失败、规则语法报错或订阅过期都会瞬间打断全家人的日常上网。更稳妥的工程方案是部署独立旁路由，仅将电视盒子、游戏机或测试终端的默认网关手动指向旁路由，日常家人手机与工作电脑继续走主路由直连。详见 <a href="/articles/side-router-openwrt-guide/">OpenWrt 旁路由与单机安装决策指南</a>。',
+      ],
+    },
+  ]}
+  faqs={[
+    { question: '家里有五台设备，一定要买软路由刷 OpenWrt 吗？', answer: '不一定。如果五台设备都是手机、电脑和平板，各自安装原生客户端往往更省心、排错更快且不会一人出错全家断网；只有明确存在电视盒子、游戏主机等无法安装客户端的设备时，才建议引入旁路由。' },
+    { question: 'OpenClash 和 HomeProxy 怎么选？', answer: '如果你的机场原生提供高质量 Clash YAML 订阅并熟悉 Mihomo 规则，核对 OpenClash 或 Nikki；如果你使用 ImmortalWrt 固件并偏好 sing-box 原生轻量化架构，HomeProxy 更契合。' },
+  ]}
+>
+  <DeepContent slot="deep" />
+</PlatformClientsPage>

@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ARTICLES_META } from '../../lib/articles-meta';
+import { SITE_CONFIG } from '../../lib/site-config';
+---
+<BaseLayout
+  title={`深度决策指南与长尾问题库（${ARTICLES_META.length}篇实证专题） - 加速测 JiasuCe`}
+  description={`覆盖年付月付陷阱、续费防涨价、设备数与在线IP区别、流量倍率与防偷跑、桌面/iOS/平板/Linux/WSL2/NAS/路由器/Apple TV 配置、403/TLS/TUN/AirDrop/IPv6/校园网排错、VLESS/Hysteria2 协议与跑路风控共 ${ARTICLES_META.length} 篇实证专题。`}
+  canonicalPath="/articles/"
+  pageType="CollectionPage"
+  modifiedAt={SITE_CONFIG.siteUpdatedAt}
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '深度指南库', href: '/articles/' }]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <span class="badge badge-purple">高价值长尾专题 · 共 {ARTICLES_META.length} 篇</span>
+      <span class="badge badge-yellow">一问一页 · Answer-First</span>
+    </div>
+    <h1 style="margin-top:0;">深度决策指南与高频问题库</h1>
+    <p class="lead">
+      针对中文用户在选购、配置、计费与排错过程中最容易踩坑的 {ARTICLES_META.length} 个独立高意图问题，逐篇提供可复算公式、实证样本、边界条件与可执行核对清单。
+    </p>
+  </section>
+
+  <section class="grid-2" style="margin-top:18px;">
+    {ARTICLES_META.map((art) => (
+      <a href={`/articles/${art.slug}/`} class="card" style="display:flex;flex-direction:column;gap:8px;color:var(--text-main);">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span class="badge badge-purple">{art.category}</span>
+          <span class="badge badge-neutral">等级 {art.tier}</span>
+        </div>
+        <h2 style="margin:2px 0 0;font-size:1.12rem;line-height:1.35;">{art.h1}</h2>
+        <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);flex:1;">{art.lead}</p>
+        <span style="font-size:0.84rem;font-weight:800;color:var(--purple-primary);">阅读完整实证指南 →</span>
+      </a>
+    ))}
+  </section>
+</BaseLayout>

@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/brand/Icon.astro';
+import FaqList from '../../components/article/FaqList.astro';
+import { getCollection, render } from 'astro:content';
+import { CLIENTS, formatPlatformZh, maintenanceLabelZh, type ClientData } from '../../lib/data';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('clientsDeep');
+  const entryMap = new Map(entries.map((e) => [e.id.replace(/\.md$/, ''), e]));
+  return CLIENTS.map((client) => ({
+    params: { slug: client.slug },
+    props: { client, entry: entryMap.get(client.slug) },
+  }));
+}
+
+const { client, entry } = Astro.props as { client: ClientData; entry: any };
+const rendered = entry ? await render(entry) : null;
+const Content = rendered?.Content;
+const headings = (rendered?.headings ?? []).filter((h: any) => h.depth === 2);
+const title = `${client.name} 兼容平台、内核与常见问题指南 - 加速测`;
+const description = client.descriptionDraft || `${client.name} 的支持平台、核心内核、订阅格式与常见排查核对清单。`;
+const faqs = [
+  {
+    question: client.primaryQuestion || `${client.name} 使用前需要核对哪些条件？`,
+    answer: client.aeoAnswer || `请核对系统平台、客户端版本、实际调用的内核及订阅格式是否匹配，当前资料基线未经本站真机逐版本实测。`,
+  },
+  {
+    question: `支持 ${client.name} 就代表所有机场套餐都兼容吗？`,
+    answer: `不代表。平台存在客户端只能说明软件本身支持该操作系统，具体是否兼容某一机场套餐，还取决于该套餐提供的协议类型、订阅格式以及你当前安装的内核版本。`,
+  },
+  {
+    question: `${client.name} 应该从哪里下载才安全？加速测提供安装包吗？`,
+    answer: `加速测不分发任何第三方客户端安装包。请务必优先通过上方官方仓库发布页或对应系统的正规应用商店核对开发者身份、包名、处理器架构与校验哈希后再安装。`,
+  },
+];
+---
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={client.url}
+  pageType="SoftwareApplication"
+  modifiedAt={client.verifiedAt}
+  faqs={faqs}
+  extraSchemas={[{
+    '@type': 'SoftwareApplication',
+    name: client.name,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: client.platforms.map(formatPlatformZh).join(', '),
+    offers: undefined,
+  }]}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '客户端大全', href: '/clients/' },
+    { name: client.name, href: client.url },
+  ]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <span class="badge badge-purple">客户端档案 · {client.id}</span>
+      <span class={`badge ${client.maintenanceStatus === 'maintained' ? 'badge-ok' : 'badge-warn'}`}>
+        {maintenanceLabelZh(client.maintenanceStatus)}
+      </span>
+      <span class="badge badge-neutral">核对基线 {client.verifiedAt}</span>
+    </div>
+    <h1 style="margin-top:0;">{client.h1Draft || client.name}</h1>
+    <p class="lead">{client.descriptionDraft}</p>
+
+    <div class="callout callout-info" style="background:#fff;margin-top:14px;">
+      <strong>核心解答：</strong>{client.aeoAnswer}
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+      {client.officialRepo && (
+        <a
+          href={client.officialRepo}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+        >
+          查看官方仓库来源
+          <Icon name="external" size={15} />
+        </a>
+      )}
+      <a href="/tools/compatibility/" class="btn btn-secondary">打开兼容性矩阵工具</a>
+      <a href="/guides/clash/" class="btn btn-ghost">查看通用配置教程</a>
+    </div>
+  </section>
+
+  <section class="grid-3" style="margin-top:18px;">
+    <div class="card" style="padding:16px;">
+      <strong style="color:var(--purple-deep);display:block;margin-bottom:6px;">适用平台（资料）</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        {client.platforms.map((p) => <span class="badge badge-purple">{formatPlatformZh(p)}</span>)}
+      </div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <strong style="color:var(--purple-deep);display:block;margin-bottom:6px;">相关内核</strong>
+      <p style="margin:0;font-size:0.92rem;">{client.cores.join('、')}</p>
+    </div>
+    <div class="card" style="padding:16px;">
+      <strong style="color:var(--purple-deep);display:block;margin-bottom:6px;">常见配置/订阅格式</strong>
+      <p style="margin:0;font-size:0.92rem;">{client.formats.join('、')}</p>
+    </div>
+  </section>
+
+  {headings.length >= 3 && (
+    <nav class="card" style="margin-top:18px;padding:16px 20px;" aria-label="本页章节目录" data-pagefind-ignore="all">
+      <strong style="font-size:0.88rem;color:var(--purple-deep);display:block;margin-bottom:8px;">本页深度指南目录</strong>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;">
+        {headings.map((h: any) => (
+          <a href={`#${h.slug}`} style="font-size:0.84rem;color:var(--text-secondary);padding:4px 8px;border-radius:8px;background:var(--bg-elevated);border:1px solid #F0E6FF;">
+            {h.text}
+          </a>
+        ))}
+      </div>
+    </nav>
+  )}
+
+  {Content && (
+    <article class="prose-body" style="margin-top:18px;">
+      <Content />
+    </article>
+  )}
+
+  <section class="card" style="margin-top:18px;">
+    <h2 style="margin-top:0;">排查重点与对比线索</h2>
+    <ul style="padding-left:20px;margin:0;display:flex;flex-direction:column;gap:8px;">
+      <li><strong>故障核对线索：</strong>{client.troubleshootCandidate || '请先核对系统时间、订阅格式与内核是否启动。'}</li>
+      <li><strong>横向选型线索：</strong>{client.compareCandidate || '建议结合同平台活跃维护客户端共同对照。'}</li>
+      <li><strong>实体关联链：</strong>{client.entityChain}</li>
+      <li><strong>安全提醒：</strong>加速测不提供第三方软件安装包下载，请务必通过官方发布渠道校验版本与哈希。</li>
+    </ul>
+  </section>
+
+  <FaqList title={`${client.name} 常见问题`} faqs={faqs} />
+</BaseLayout>

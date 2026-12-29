@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { RESEARCH_SUMMARY } from '../../lib/data';
+import { SITE_CONFIG } from '../../lib/site-config';
+const me = RESEARCH_SUMMARY.monthlyEligibility;
+const dev = RESEARCH_SUMMARY.deviceLimitSurvey.breakdown as Record<string, number>;
+---
+<BaseLayout
+  title="原创数据研究总览 - 加速测 JiasuCe"
+  description="基于本地可复算的 79 家品牌、560 条套餐、716 个报价分支与 28 款客户端档案发布的四项专题研究。"
+  canonicalPath="/research/"
+  pageType="CollectionPage"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '原创研究', href: '/research/' }]}
+>
+  <section class="card-purple">
+    <span class="badge badge-purple">原创研究 · 可复算样本</span>
+    <h1 style="margin-top:8px;">原创研究：用可核查的数据替代行业传说</h1>
+    <p class="lead">
+      本栏目所有统计数字均由本地导入脚本（<code>scripts/import_data.py</code>）从授权原始数据复算生成；无授权测试环境的项目严格标注 <code>BLOCKED</code>。
+    </p>
+  </section>
+
+  <section class="grid-2" style="margin-top:18px;">
+    <a href="/research/monthly-eligibility/" class="card" style="color:var(--text-main);">
+      <span class="badge badge-ok">研究一 · 已复算</span>
+      <h2 style="margin:8px 0;">套餐月付资格研究</h2>
+      <p style="font-size:0.9rem;color:var(--text-secondary);">
+        130 个含年付记录的套餐中，有 <strong>{me.annualWithoutMonthly}</strong> 个（<strong>{me.annualWithoutMonthlyRate}%</strong>）未见同套餐月付分支；其中 <strong>{me.annualWithoutMonthlyBrandHasMonthly}</strong> 个（<strong>{me.annualWithoutMonthlyBrandHasMonthlyRate}%</strong>）所属品牌的其他套餐有月付记录。
+      </p>
+      <strong style="color:var(--purple-primary);font-size:0.86rem;">查看完整分布图表 →</strong>
+    </a>
+
+    <a href="/research/device-limits/" class="card" style="color:var(--text-main);">
+      <span class="badge badge-ok">研究二 · 已复算</span>
+      <h2 style="margin:8px 0;">设备限制调查</h2>
+      <p style="font-size:0.9rem;color:var(--text-secondary);">
+        79 家品牌中：明确设备台数 <strong>{dev.device_limited ?? 0}</strong> 家、声称不限 <strong>{dev.unlimited_claim ?? 0}</strong> 家、未注明 <strong>{dev.unknown ?? 0}</strong> 家、冲突冻结 <strong>{dev.conflict ?? 0}</strong> 家。
+      </p>
+      <strong style="color:var(--purple-primary);font-size:0.86rem;">查看调查详情与局限 →</strong>
+    </a>
+
+    <a href="/research/compatibility/" class="card" style="color:var(--text-main);">
+      <span class="badge badge-ok">研究三 · 已复算</span>
+      <h2 style="margin:8px 0;">客户端兼容性研究</h2>
+      <p style="font-size:0.9rem;color:var(--text-secondary);">
+        整理 28 款代理客户端与内核覆盖 6 大平台；79 家品牌中 {RESEARCH_SUMMARY.clientCompatibility.brandsWithClientSection} 家附带独立客户端参考段落（不等于全部实测兼容）。
+      </p>
+      <strong style="color:var(--purple-primary);font-size:0.86rem;">查看矩阵统计 →</strong>
+    </a>
+
+    <a href="/speedtest/" class="card" style="color:var(--text-main);">
+      <span class="badge badge-warn">研究四 · BLOCKED</span>
+      <h2 style="margin:8px 0;">网络体验与晚高峰研究</h2>
+      <p style="font-size:0.9rem;color:var(--text-secondary);">
+        当前未取得自有或明确授权的网络性能测试环境，已完成分析工具、成功率计算公式与采样模板，实测结论严格保持阻塞未执行。
+      </p>
+      <strong style="color:var(--purple-primary);font-size:0.86rem;">查看方法与模板 →</strong>
+    </a>
+
+    <a href="/research/conflicts/" class="card" style="color:var(--text-main);">
+      <span class="badge badge-bad">研究专题 R06 · 冲突冻结</span>
+      <h2 style="margin:8px 0;">套餐双值冲突全量审计</h2>
+      <p style="font-size:0.9rem;color:var(--text-secondary);">
+        全量公示 560 条套餐中自动化检出并冻结的价格与流量双值冲突条目（含环球梯 JC-030-P11 650GB/1000GB），杜绝挑大数误导排序。
+      </p>
+      <strong style="color:var(--purple-primary);font-size:0.86rem;">查看冲突冻结明细 →</strong>
+    </a>
+
+    <a href="/research/brands-timeline/" class="card" style="color:var(--text-main);">
+      <span class="badge badge-purple">研究专题 · 年份分布</span>
+      <h2 style="margin:8px 0;">79 家品牌记载年份与老牌核验</h2>
+      <p style="font-size:0.9rem;color:var(--text-secondary);">
+        可视化呈现 79 家品牌资料记载年份分布，列出 2021 年及更早记载样本，明确标出 JC-014 年份冲突与 JC-034 历史存档边界。
+      </p>
+      <strong style="color:var(--purple-primary);font-size:0.86rem;">查看年份分布图 →</strong>
+    </a>
+  </section>
+</BaseLayout>

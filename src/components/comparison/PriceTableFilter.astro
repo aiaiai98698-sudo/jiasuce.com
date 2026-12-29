@@ -1,0 +1,137 @@
+---
+export interface Props {
+  tableId: string;
+  totalCount: number;
+  currencySymbol?: string;
+  enableDeviceFilter?: boolean;
+  enablePerGbSort?: boolean;
+  enableOneXFilter?: boolean;
+}
+
+const {
+  tableId,
+  totalCount,
+  currencySymbol = '¥',
+  enableDeviceFilter = true,
+  enablePerGbSort = true,
+  enableOneXFilter = true,
+} = Astro.props;
+const uid = `ptf-${tableId}`;
+---
+<section class="card" style="margin-top:16px;padding:16px 18px;" id={uid} data-ptf-root={tableId}>
+  <div class="field-grid" style="align-items:end;">
+    <div class="field">
+      <label for={`${uid}-q`}>快速筛选（品牌 / 套餐名）</label>
+      <input id={`${uid}-q`} type="search" placeholder="输入品牌或套餐关键词…" data-ptf-q />
+    </div>
+
+    {enableDeviceFilter && (
+      <div class="field">
+        <label for={`${uid}-dev`}>设备规则筛选</label>
+        <select id={`${uid}-dev`} data-ptf-dev>
+          <option value="all">全部设备口径</option>
+          <option value="device_limited">明确注明设备上限</option>
+          <option value="unlimited_claim">商家声称不限（待实测）</option>
+          <option value="unknown">资料未注明</option>
+        </select>
+      </div>
+    )}
+
+    <div class="field">
+      <label for={`${uid}-sort`}>排序方式（本地计算）</label>
+      <select id={`${uid}-sort`} data-ptf-sort>
+        <option value="default">保持默认顺序</option>
+        <option value="price_asc">价格从低到高（{currencySymbol}）</option>
+        <option value="price_desc">价格从高到低（{currencySymbol}）</option>
+        {enablePerGbSort && <option value="per_gb_asc">按账面单 GB 成本升序</option>}
+      </select>
+    </div>
+
+    {enableOneXFilter && (
+      <div class="field" style="justify-content:center;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.86rem;font-weight:700;color:var(--purple-deep);padding:10px 12px;border-radius:12px;background:var(--bg-elevated);border:1px solid var(--purple-border);">
+          <input type="checkbox" data-ptf-onex style="width:16px;height:16px;accent-color:var(--purple-primary);" />
+          仅看资料注明 1 倍计费
+        </label>
+      </div>
+    )}
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:0.84rem;color:var(--text-secondary);">
+    <span data-ptf-status aria-live="polite">当前显示全部 {totalCount} 条记录（浏览器本地筛选，不含商业加权）。</span>
+    <button type="button" class="btn btn-secondary" style="padding:6px 12px;font-size:0.8rem;" data-ptf-reset>重置筛选</button>
+  </div>
+</section>
+
+<script is:inline define:vars={{ uid, tableId }}>
+  (() => {
+    const root = document.getElementById(uid);
+    const table = document.getElementById(tableId);
+    if (!root || !table) return;
+    const tbody = table.querySelector('tbody');
+    if (!tbody) return;
+
+    const rows = Array.from(tbody.querySelectorAll('tr')).map((tr, idx) => {
+      tr.dataset.ptfIdx = String(idx);
+      return tr;
+    });
+    const qInput = root.querySelector('[data-ptf-q]');
+    const devSelect = root.querySelector('[data-ptf-dev]');
+    const sortSelect = root.querySelector('[data-ptf-sort]');
+    const onexCheck = root.querySelector('[data-ptf-onex]');
+    const statusEl = root.querySelector('[data-ptf-status]');
+    const resetBtn = root.querySelector('[data-ptf-reset]');
+
+    const numAttr = (tr, key, fallback) => {
+      const v = Number(tr.dataset[key]);
+      return Number.isFinite(v) && tr.dataset[key] !== '' ? v : fallback;
+    };
+
+    function apply() {
+      const kw = (qInput?.value || '').trim().toLowerCase();
+      const dev = devSelect?.value || 'all';
+      const sortMode = sortSelect?.value || 'default';
+      const onlyOneX = Boolean(onexCheck?.checked);
+
+      const ordered = [...rows].sort((a, b) => {
+        if (sortMode === 'price_asc') return numAttr(a, 'price', 1e9) - numAttr(b, 'price', 1e9);
+        if (sortMode === 'price_desc') return numAttr(b, 'price', -1) - numAttr(a, 'price', -1);
+        if (sortMode === 'per_gb_asc') return numAttr(a, 'perGb', 1e9) - numAttr(b, 'perGb', 1e9);
+        return Number(a.dataset.ptfIdx) - Number(b.dataset.ptfIdx);
+      });
+
+      let shown = 0;
+      const frag = document.createDocumentFragment();
+      for (const tr of ordered) {
+        const okKw = !kw || (tr.dataset.search || '').includes(kw);
+        const okDev = dev === 'all' || tr.dataset.device === dev;
+        const okOneX = !onlyOneX || tr.dataset.multOne === '1';
+        const vis = okKw && okDev && okOneX;
+        tr.style.display = vis ? '' : 'none';
+        if (vis) shown++;
+        frag.appendChild(tr);
+      }
+      tbody.appendChild(frag);
+
+      if (statusEl) {
+        statusEl.textContent =
+          shown === 0
+            ? '当前筛选条件下无匹配套餐，请放宽关键词或取消「1 倍计费」勾选。'
+            : `当前显示 ${shown} / ${rows.length} 条记录（浏览器本地实时筛选与排序，不含商业加权）。`;
+      }
+    }
+
+    qInput && qInput.addEventListener('input', apply);
+    devSelect && devSelect.addEventListener('change', apply);
+    sortSelect && sortSelect.addEventListener('change', apply);
+    onexCheck && onexCheck.addEventListener('change', apply);
+    resetBtn &&
+      resetBtn.addEventListener('click', () => {
+        if (qInput) qInput.value = '';
+        if (devSelect) devSelect.value = 'all';
+        if (sortSelect) sortSelect.value = 'default';
+        if (onexCheck) onexCheck.checked = false;
+        apply();
+      });
+  })();
+</script>

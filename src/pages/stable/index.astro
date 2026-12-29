@@ -1,0 +1,9 @@
+---
+import TopicPage from '../../components/article/TopicPage.astro';
+import { TOPIC_PAGES } from '../../lib/topics-data';
+import { Content as DeepContent, getHeadings } from '../../content/topics-deep/stable.md';
+const d = TOPIC_PAGES['stable'];
+---
+<TopicPage {...d} canonicalPath="/stable/" deepHeadings={getHeadings()}>
+  <DeepContent slot="deep" />
+</TopicPage>

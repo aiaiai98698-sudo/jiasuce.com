@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="套餐价格计算器｜真实首付、实际月付与折算月均 - 加速测"
+  description="拆解年付/季付/半年付真实首付与折算月均差异，严格禁止把不支持单月购买的年付套餐计入真实月付。"
+  canonicalPath="/tools/cost/"
+  pageType="WebApplication"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '实用工具', href: '/tools/' }, { name: '套餐价格计算器', href: '/tools/cost/' }]}
+>
+  <section class="card-purple">
+    <h1 style="margin-top:0;">套餐价格计算器</h1>
+    <p class="lead">演示标准：年付 96 元且不能单月购买 → 首付 96 元、折算月均 8 元、实际月付不可选（不得进入月付榜）。</p>
+    <div class="field-grid" style="margin-top:14px;">
+      <div class="field"><label for="pc-cur">币种</label><select id="pc-cur"><option value="CNY">人民币 (CNY)</option><option value="USD">美元 (USD)</option></select></div>
+      <div class="field"><label for="pc-amt">周期付款总额</label><input id="pc-amt" type="number" min="0" step="0.01" value="96" /></div>
+      <div class="field"><label for="pc-cycle">付款周期</label><select id="pc-cycle"><option value="年">年付 (12 月)</option><option value="半年">半年付 (6 月)</option><option value="季">季付 (3 月)</option><option value="月">月付 (1 月)</option><option value="次">按次总量包</option></select></div>
+      <div class="field"><label for="pc-can-m">是否支持同套餐单月购买？</label><select id="pc-can-m"><option value="no">不支持单月购买</option><option value="yes">支持单月购买</option></select></div>
+      <div class="field"><label for="pc-m-price">真实单月售价（支持时选填）</label><input id="pc-m-price" type="number" min="0" step="0.01" placeholder="留空表示未填" /></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;">
+      <button type="button" id="pc-calc" class="btn btn-primary">计算拆解</button>
+      <button type="button" id="pc-reset" class="btn btn-secondary">重置示例</button>
+    </div>
+  </section>
+  <section id="pc-out" class="card" style="margin-top:18px;" aria-live="polite"></section>
+  <script is:inline>
+    (() => {
+      const out = document.getElementById('pc-out');
+      const monthsMap = { 月: 1, 季: 3, 半年: 6, 年: 12, 次: null };
+      const r2 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
+      function run() {
+        const cur = document.getElementById('pc-cur').value;
+        const sym = cur === 'USD' ? '$' : '¥';
+        const amt = Number(document.getElementById('pc-amt').value);
+        const cyc = document.getElementById('pc-cycle').value;
+        const canM = document.getElementById('pc-can-m').value === 'yes' || cyc === '月';
+        const mRaw = document.getElementById('pc-m-price').value.trim();
+        if (!Number.isFinite(amt) || amt < 0) {
+          out.innerHTML = `<div class="callout callout-warn">请输入有效的非负价格。</div>`;
+          return;
+        }
+        const m = monthsMap[cyc];
+        const eq = m ? r2(amt / m) : null;
+        const actualM = cyc === '月' ? r2(amt) : (canM && mRaw !== '' ? r2(Number(mRaw)) : null);
+        const warn = [];
+        if (cyc !== '月' && !canM) warn.push(`当前按${cyc}付款且不支持单月购买，不可进入真实月付榜。`);
+        if (cur === 'USD') warn.push('美元计价在未取得同日汇率前不与人民币套餐直接合并排序。');
+        out.innerHTML = `<div class="grid-4">
+          <div style="padding:12px;background:var(--purple-light);border-radius:12px;"><div style="font-size:0.78rem;color:var(--text-muted);">真实首付金额</div><div style="font-size:1.45rem;font-weight:900;color:var(--purple-deep);">${sym}${r2(amt)}</div></div>
+          <div style="padding:12px;background:var(--bg-elevated);border-radius:12px;"><div style="font-size:0.78rem;color:var(--text-muted);">折算月均（参考）</div><div style="font-size:1.45rem;font-weight:900;color:var(--purple-primary);">${eq !== null ? `${sym}${eq}/月` : '不适用'}</div></div>
+          <div style="padding:12px;background:var(--bg-elevated);border-radius:12px;"><div style="font-size:0.78rem;color:var(--text-muted);">实际单月购买</div><div style="font-size:1.1rem;font-weight:800;margin-top:6px;">${canM ? (actualM !== null ? `${sym}${actualM}/月` : '可选（未填单价）') : '不可选'}</div></div>
+          <div style="padding:12px;background:var(--bg-elevated);border-radius:12px;"><div style="font-size:0.78rem;color:var(--text-muted);">进入真实月付榜？</div><div style="font-size:1.1rem;font-weight:800;margin-top:6px;color:${(cyc === '月' || actualM !== null) ? 'var(--status-ok)' : 'var(--status-bad)'};">${(cyc === '月' || actualM !== null) ? '允许' : '禁止'}</div></div>
+        </div>${warn.length ? `<div class="callout callout-warn" style="margin-top:14px;">${warn.join(' ')}</div>` : ''}`;
+      }
+      document.getElementById('pc-calc').addEventListener('click', run);
+      document.getElementById('pc-reset').addEventListener('click', () => {
+        document.getElementById('pc-cur').value = 'CNY';
+        document.getElementById('pc-amt').value = '96';
+        document.getElementById('pc-cycle').value = '年';
+        document.getElementById('pc-can-m').value = 'no';
+        document.getElementById('pc-m-price').value = '';
+        run();
+      });
+      run();
+    })();
+  </script>
+</BaseLayout>

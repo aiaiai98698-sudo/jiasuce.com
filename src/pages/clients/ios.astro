@@ -1,0 +1,35 @@
+---
+import PlatformClientsPage from '../../components/article/PlatformClientsPage.astro';
+import { Content as DeepContent } from '../../content/topics-deep/platform-ios.md';
+---
+<PlatformClientsPage
+  platformKey="ios"
+  title="iOS 苹果机场客户端大全｜Shadowrocket、Stash、Karing 对比 - 加速测"
+  h1="iOS / iPadOS 机场客户端大全：商店成本、内存上限与选型"
+  description="系统对照 iPhone 与 iPad 常用代理客户端（Shadowrocket、Stash、Surge、Loon、Karing、Hiddify 等），拆解一次性买断成本与网络扩展内存限制。"
+  lead="苹果移动端的网络扩展机制规范且待机省电，但客户端获取高度依赖区域 App Store，且存在一次性买断成本与后台内存上限两大现实边界。"
+  summaryBox="预算有限且希望免费起步可核对 Karing、Hiddify、Clash Mi 或原生 sing-box；需要高成熟度生态可对照 Shadowrocket（入门经典买断）与 Stash（Clash 规则高度兼容）。"
+  sections={[
+    {
+      id: 'ios-cost',
+      heading: '把客户端买断费与机场订阅费分开算账',
+      paragraphs: [
+        '很多初次使用 iPhone 配置机场的新手，误以为所有代理 App 都像安卓一样免费，或者误把买断客户端的费用当成了机场套餐费。实际上，App Store 上购买 Shadowrocket、Stash、Loon 或 Surge 仅代表购买了<strong>本地软件工具本身</strong>，不含任何节点流量；后续仍需单独准备合规机场订阅导入使用。',
+        '同时提醒：切勿为了贪图省事在陌生渠道借用共享苹果账号登录系统 iCloud，避免产生设备被远程锁定的严重安全风险。',
+      ],
+    },
+    {
+      id: 'ios-memory',
+      heading: '避开 iOS 网络扩展内存溢出的规则精简法',
+      paragraphs: [
+        'iOS 系统为 VPN/代理网络扩展进程设定了严格的内存红线。导入动辄数万行的巨型第三方分流规则集、叠加多个去广告重写脚本并同时开启全量请求抓包，极易触发系统强制重启网络扩展。日常在 iPhone 上保持精简官方规则集、关闭不必要的详细抓包日志，是维持全天不断线的最佳做法。',
+      ],
+    },
+  ]}
+  faqs={[
+    { question: 'iPhone 上 Shadowrocket 和 Stash 有什么区别？', answer: 'Shadowrocket 价格门槛较低、支持协议与导入方式广泛，适合绝大多数个人日常用户；Stash 原生深度兼容 Clash/Mihomo YAML 规则语法与策略组逻辑，如果你在电脑端习惯 Clash 规则体系，Stash 迁移体验更平滑。' },
+    { question: 'iOS 上有没有免费的机场客户端？', answer: '有。Karing、Hiddify、Clash Mi 以及官方 sing-box 等均在对应区域商店提供可核验的免费版本，导入前请确认你的机场支持对应订阅格式。' },
+  ]}
+>
+  <DeepContent slot="deep" />
+</PlatformClientsPage>

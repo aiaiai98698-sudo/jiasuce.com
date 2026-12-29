@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="网络故障自查工具｜按症状生成排查与回退步骤 - 加速测"
+  description="选择订阅更新失败、节点全部超时、部分网站打不开或退出软件后断网等症状，立刻获取核对步骤、预期结果与回退方式。"
+  canonicalPath="/tools/diagnosis/"
+  pageType="WebApplication"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '实用工具', href: '/tools/' }, { name: '网络故障自查', href: '/tools/diagnosis/' }]}
+>
+  <section class="card-purple">
+    <h1 style="margin-top:0;">网络故障自查工具</h1>
+    <p class="lead">不收集订阅地址或日志。请按症状选择，先完成低风险核对，5 分钟未解决立刻执行回退步骤。</p>
+    <div class="field" style="max-width:420px;margin-top:12px;">
+      <label for="dg-sym">当前最明显的症状</label>
+      <select id="dg-sym">
+        <option value="timeout">所有节点全部超时 / 红字</option>
+        <option value="sub_fail">订阅更新失败 / 列表为空</option>
+        <option value="after_exit">关闭代理软件后所有网页打不开</option>
+        <option value="tun_break">开启 TUN 模式后全网失联</option>
+      </select>
+    </div>
+  </section>
+  <section id="dg-out" class="card" style="margin-top:18px;" aria-live="polite"></section>
+  <script is:inline>
+    (() => {
+      const guides = {
+        timeout: {
+          title: '节点全部超时排查',
+          steps: ['关闭 Wi-Fi 改用手机流量测试，排除当前宽带或公司防火墙干扰。', '在系统设置中开启“自动同步时间与时区”（时间偏差 >60s 会导致握手失败）。', '登录服务商后台核对剩余流量是否归零或套餐已到期。', '退出其他 VPN / 杀软拦截，切回常规系统代理重试。'],
+          rollback: '停止修改规则，关闭代理切回直连，使用手机热点或备用流量包处理紧急事务。',
+        },
+        sub_fail: {
+          title: '订阅更新失败 / 列表为空排查',
+          steps: ['确认复制的是客户端原生格式（Clash YAML / Base64 / sing-box JSON）。', '暂时关闭本地代理，用手机热点拉取一次订阅。', '核对 HTTP 状态码（403/404 常见于链接重置或套餐过期）。', '检查客户端内置内核版本是否过旧无法识别新协议节点。'],
+          rollback: '切勿删除仍可工作的旧缓存配置，先核对原因再重试手动更新。',
+        },
+        after_exit: {
+          title: '退出客户端后全网打不开排查',
+          steps: ['Windows：打开“设置 → 网络和 Internet → 代理”，关闭手动 HTTP/SOCKS 代理开关。', 'macOS：打开“系统设置 → 网络 → 详细信息 → 代理”，关闭遗留代理。', '重启浏览器并测试一个直连国内网站是否立即恢复。'],
+          rollback: '确认系统代理与虚拟网卡均已关闭后即可恢复默认直连。',
+        },
+        tun_break: {
+          title: 'TUN 模式断网排查',
+          steps: ['立刻在客户端中关闭 TUN 虚拟网卡开关。', '排查电脑是否同时运行了其他 VPN、安全软件或旧版虚拟网卡。', '切回普通“系统代理 + 规则模式”测试日常网页访问。'],
+          rollback: '保持关闭 TUN，直至排查清楚路由冲突后再低峰测试。',
+        },
+      };
+      const sel = document.getElementById('dg-sym');
+      const out = document.getElementById('dg-out');
+      function render() {
+        const g = guides[sel.value] || guides.timeout;
+        out.innerHTML = `<h2 style="margin-top:0;">${g.title}</h2><ol style="padding-left:20px;">${g.steps.map((s) => `<li style="margin-bottom:6px;">${s}</li>`).join('')}</ol><div class="callout callout-warn" style="margin-top:12px;"><strong>停止条件与回退方式：</strong>${g.rollback}</div>`;
+      }
+      sel.addEventListener('change', render);
+      render();
+    })();
+  </script>
+</BaseLayout>

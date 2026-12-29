@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/article/FaqList.astro';
+import PriceTableFilter from '../../components/comparison/PriceTableFilter.astro';
+import { BRANDS, PLANS } from '../../lib/data';
+import { hasOneXClaim, computePricePerGb } from '../../lib/brand-peers';
+import { SITE_CONFIG } from '../../lib/site-config';
+
+const brandMap = new Map(BRANDS.map((b) => [b.id, b]));
+const items = PLANS.filter(
+  (p) =>
+    !p.isHistory &&
+    !p.isCustom &&
+    !p.hasPriceConflict &&
+    !p.hasQuotaConflict &&
+    p.branches.some((b) => b.currency === 'CNY' && b.cycle === '月' && b.amount !== null),
+)
+  .map((p) => ({
+    plan: p,
+    brand: brandMap.get(p.brandId)!,
+    br: p.branches.find((b) => b.currency === 'CNY' && b.cycle === '月')!,
+  }))
+  .sort((a, b) => (a.br.amount ?? 1e9) - (b.br.amount ?? 1e9))
+  .slice(0, 60);
+
+const faqs = [
+  {
+    question: '为什么月付机场比年付折算月均通常贵一些，却依然推荐新手首选？',
+    answer: '因为月付把试错风险严格锁死在一个月内。在不了解自家宽带运营商晚高峰路由、客户端兼容性与服务商日常维护响应前，多花几元买“随时可停的退出权”通常远比盲目锁年更理性。',
+  },
+  {
+    question: '月底 28 号买月付套餐会吃亏吗？',
+    answer: '取决于重置口径：按“购买日起每 30 天刷新”的套餐月底下单不吃亏；按“自然月 1 号重置”的套餐需先核实首期是否按天折算或仅享剩余几天。',
+  },
+];
+---
+<BaseLayout
+  title="月付机场列表｜仅收录明确支持单月购买的套餐 - 加速测"
+  description="严格剔除年付折算项，仅展示数据库中明确存在人民币“月”周期报价分支的套餐记录。"
+  canonicalPath="/prices/monthly/"
+  pageType="CollectionPage"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  faqs={faqs}
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '机场价格', href: '/prices/' }, { name: '月付机场', href: '/prices/monthly/' }]}
+>
+  <section class="card-purple">
+    <h1 style="margin-top:0;">真实月付机场（严格剔除年付折算项）</h1>
+    <p class="lead">只有同套餐明确包含“月”周期报价分支的记录才会出现在本页（展示升序前 60 条）。若预算控制在 20 元以内可直达 <a href="/prices/under-20/">20 元内月付专区</a>；了解年付月付差异请查阅 <a href="/research/monthly-eligibility/">套餐月付资格研究</a>。</p>
+  </section>
+  <PriceTableFilter tableId="prices-m-tbl" totalCount={items.length} />
+  <section class="table-wrap" style="margin-top:14px;">
+    <table id="prices-m-tbl">
+      <thead><tr><th>编号 / 品牌</th><th>套餐名</th><th>真实月付</th><th>流量原文</th><th>设备规则</th></tr></thead>
+      <tbody>
+        {items.map(({ plan, brand, br }) => (
+          <tr
+            data-search={`${brand.name} ${plan.name} ${plan.planId}`.toLowerCase()}
+            data-price={br.amount ?? ''}
+            data-per-gb={computePricePerGb(br.amount, plan.quotaGb) ?? ''}
+            data-device={brand.deviceRule.status}
+            data-mult-one={hasOneXClaim(brand, plan.quotaRaw) ? '1' : '0'}
+          >
+            <td><a href={`/brands/${brand.slug}/`} style="font-weight:800;">{brand.name}</a><div style="font-size:0.75rem;color:var(--text-muted);">{plan.planId}</div></td>
+            <td>{plan.name}</td>
+            <td><strong>¥{br.amount}/月</strong></td>
+            <td>{plan.quotaRaw}</td>
+            <td>{brand.deviceRule.deviceBindLimit ? `${brand.deviceRule.deviceBindLimit}台` : brand.deviceRule.unlimitedClaim ? '声称不限（待实测）' : '未注明'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+  <article class="prose-body" style="margin-top:18px;">
+    <h2>真实月付筛选标准与续费检查清单</h2>
+    <p>根据加速测对 544 个含分支套餐的实算统计，有月付无年付的套餐占 241 个，同时提供月付和年付的占 58 个，合计 299 个套餐真正具备月付入口；而其余 72 个仅年付套餐中，尽管绝大多数所属品牌宣传“支持月付”，你选中的那款低价档实际并不能单月结账。</p>
+    <p>选定真实月付候选后，建议在第一个月内完成三项实操验证：第一，连续三个晚上在自家宽带的晚高峰窗口检验常用业务响应与丢包，并用 <a href="/tools/speed-analysis/">测速结果解读器</a> 记录有效成功率；第二，查看客户端连接日志确认手机和电脑同时在线时无并发受限提示；第三，确认次月续费价格与是否需要手动续费（避免忘记续费断网或意外自动扣费）。</p>
+  </article>
+  <FaqList title="真实月付常见问题" faqs={faqs} />
+</BaseLayout>

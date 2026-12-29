@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { HOME_QUICK_TASKS } from '../lib/navigation';
+---
+<BaseLayout
+  title="页面未找到 (404) - 加速测 JiasuCe"
+  description="抱歉，你访问的页面不存在或已移动。"
+  canonicalPath="/404.html"
+  noindex={true}
+  searchExclude={true}
+>
+  <section class="card-purple" style="text-align:center;padding:48px 24px;">
+    <span class="badge badge-yellow" style="margin-bottom:12px;">HTTP 404</span>
+    <h1>页面没有找到</h1>
+    <p class="lead" style="max-width:540px;margin:0 auto 24px;">
+      该地址可能已调整、不存在或属于私有目录。你可以返回首页、使用站内搜索，或从下列常用入口继续浏览。
+    </p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:28px;">
+      <a href="/" class="btn btn-primary">返回首页</a>
+      <a href="/search/" class="btn btn-secondary">站内搜索</a>
+      <a href="/sitemap/" class="btn btn-ghost">查看网站地图</a>
+    </div>
+    <div class="grid-3" style="max-width:760px;margin:0 auto;text-align:left;">
+      {HOME_QUICK_TASKS.map((t) => (
+        <a href={t.href} class="card" style="padding:14px 16px;">
+          <strong style="color:var(--purple-deep);display:block;">{t.label}</strong>
+          <span style="font-size:0.8rem;color:var(--text-muted);">{t.desc}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

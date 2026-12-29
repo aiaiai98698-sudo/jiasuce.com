@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/article/FaqList.astro';
+import PriceTableFilter from '../../components/comparison/PriceTableFilter.astro';
+import { BRANDS, PLANS } from '../../lib/data';
+import { hasOneXClaim, computePricePerGb } from '../../lib/brand-peers';
+import { SITE_CONFIG } from '../../lib/site-config';
+
+const brandMap = new Map(BRANDS.map((b) => [b.id, b]));
+const items = PLANS.filter(
+  (p) =>
+    !p.isHistory &&
+    !p.hasPriceConflict &&
+    !p.hasQuotaConflict &&
+    p.branches.some((b) => b.currency === 'CNY' && b.cycle === '次' && b.amount !== null),
+)
+  .map((p) => ({
+    plan: p,
+    brand: brandMap.get(p.brandId)!,
+    br: p.branches.find((b) => b.currency === 'CNY' && b.cycle === '次')!,
+  }))
+  .sort((a, b) => (a.br.amount ?? 1e9) - (b.br.amount ?? 1e9));
+
+const faqs = [
+  {
+    question: '不限时流量包真的永远不会过期吗？',
+    answer: '“不限时”仅指流量额度本身不按自然月或 30 天清零，依然受限于服务商持续运营周期与条款约定。建议按半年到一年低频实际用量购买小额档位，避免一次性囤积大额资金。',
+  },
+  {
+    question: '环球梯 JC-030-P11 为什么没有出现在本页表格里？',
+    answer: '因为 JC-030-P11 存在卡片标注 650GB 与详情标注 1000GB 的双值冲突，按加速测数据规则已冻结排除排序，详情可查阅 /research/conflicts/ 与 /brands/huanqiuti/。',
+  },
+];
+---
+<BaseLayout
+  title="不限时机场与按量流量包汇总 - 加速测"
+  description="汇总数据库中全部人民币按次/不限时流量包记录（冲突冻结项如 JC-030-P11 已排除），适合低频与备用场景参考。"
+  canonicalPath="/prices/traffic-packs/"
+  pageType="CollectionPage"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  faqs={faqs}
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '机场价格', href: '/prices/' }, { name: '不限时流量包', href: '/prices/traffic-packs/' }]}
+>
+  <section class="card-purple">
+    <h1 style="margin-top:0;">不限时机场与按量流量包（{items.length} 条可比记录）</h1>
+    <p class="lead">按一次付款金额升序排列，共 {items.length} 条可比人民币记录（环球梯 JC-030-P11 等双值冲突项已冻结排除）。点击品牌名查看完整档案与设备规则。</p>
+  </section>
+  <PriceTableFilter tableId="prices-tp-tbl" totalCount={items.length} />
+  <section class="table-wrap" style="margin-top:14px;">
+    <table id="prices-tp-tbl">
+      <thead><tr><th>编号 / 品牌</th><th>套餐名</th><th>一次性金额</th><th>流量原文</th><th>设备规则</th></tr></thead>
+      <tbody>
+        {items.map(({ plan, brand, br }) => (
+          <tr
+            data-search={`${brand.name} ${plan.name} ${plan.planId}`.toLowerCase()}
+            data-price={br.amount ?? ''}
+            data-per-gb={computePricePerGb(br.amount, plan.quotaGb) ?? ''}
+            data-device={brand.deviceRule.status}
+            data-mult-one={hasOneXClaim(brand, plan.quotaRaw) ? '1' : '0'}
+          >
+            <td><a href={`/brands/${brand.slug}/`} style="font-weight:800;">{brand.name}</a><div style="font-size:0.75rem;color:var(--text-muted);">{plan.planId}</div></td>
+            <td>{plan.name}</td>
+            <td><strong>¥{br.amount}/次</strong></td>
+            <td>{plan.quotaRaw}</td>
+            <td>{brand.deviceRule.deviceBindLimit ? `${brand.deviceRule.deviceBindLimit}台` : brand.deviceRule.unlimitedClaim ? '声称不限（待实测）' : '未注明'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+  <article class="prose-body" style="margin-top:18px;">
+    <h2>按量不限时流量包的适用边界与算账要点</h2>
+    <p>不限时流量包的核心价值在于<strong>消除闲置月份的清零浪费</strong>，尤其适合两类人群：第一，一年中只有出差、假期或论文检索季才高强度上网的低频用户；第二，已经有一家主力月付机场、需要准备一套完全独立的服务商用于突发维护应急的远程办公人群（详见 <a href="/articles/dual-airport-failover-setup/">双机场容灾实战指南</a>）。</p>
+    <p>比较不同不限时包时，请用「一次性金额 ÷ 标称总 GB」并结合节点倍率核算真实单 GB 成本。同时注意核对是否有最低活跃登录要求、流量耗尽后能否继续补购以及单节点是否存在限速条款。详细算账临界点请阅读 <a href="/articles/unlimited-traffic-pack-guide/">不限时流量包划算吗深度核算</a>。</p>
+  </article>
+  <FaqList title="不限时流量包常见问题" faqs={faqs} />
+</BaseLayout>

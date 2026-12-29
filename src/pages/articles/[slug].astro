@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/article/FaqList.astro';
+import { getCollection, render } from 'astro:content';
+import { ARTICLES_META, type ArticleMeta } from '../../lib/articles-meta';
+import { SITE_CONFIG } from '../../lib/site-config';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('articlesDeep');
+  const entryMap = new Map(entries.map((e) => [e.id.replace(/\.md$/, ''), e]));
+  return ARTICLES_META.map((meta) => ({
+    params: { slug: meta.slug },
+    props: { meta, entry: entryMap.get(meta.slug) },
+  }));
+}
+
+const { meta, entry } = Astro.props as { meta: ArticleMeta; entry: any };
+const rendered = entry ? await render(entry) : null;
+const Content = rendered?.Content;
+const headings = (rendered?.headings ?? []).filter((h: any) => h.depth === 2);
+const canonicalPath = `/articles/${meta.slug}/`;
+---
+<BaseLayout
+  title={meta.title}
+  description={meta.description}
+  canonicalPath={canonicalPath}
+  pageType="Article"
+  modifiedAt={SITE_CONFIG.siteUpdatedAt}
+  faqs={meta.faqs}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '深度指南库', href: '/articles/' },
+    { name: meta.category, href: canonicalPath },
+  ]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <span class="badge badge-purple">{meta.category}</span>
+      <span class="badge badge-yellow">深度指南 · {meta.tier}</span>
+      <span class="badge badge-neutral">更新于 {SITE_CONFIG.siteUpdatedAt}</span>
+    </div>
+    <h1 style="margin-top:0;">{meta.h1}</h1>
+    <p class="lead">{meta.lead}</p>
+    <div class="callout callout-info" style="background:#fff;margin-top:14px;">
+      <strong>核心结论：</strong>{meta.summaryBox}
+    </div>
+  </section>
+
+  {headings.length >= 3 && (
+    <nav class="card" style="margin-top:18px;padding:16px 20px;" aria-label="本文章节目录" data-pagefind-ignore="all">
+      <strong style="font-size:0.88rem;color:var(--purple-deep);display:block;margin-bottom:8px;">本文目录</strong>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;">
+        {headings.map((h: any) => (
+          <a href={`#${h.slug}`} style="font-size:0.84rem;color:var(--text-secondary);padding:4px 8px;border-radius:8px;background:var(--bg-elevated);border:1px solid #F0E6FF;">
+            {h.text}
+          </a>
+        ))}
+      </div>
+    </nav>
+  )}
+
+  <article class="prose-body" style="margin-top:18px;">
+    {Content && <Content />}
+  </article>
+
+  <FaqList title="常见问题" faqs={meta.faqs} />
+
+  <section class="card" style="margin-top:20px;" data-pagefind-ignore="all">
+    <h2 style="margin-top:0;font-size:1.1rem;">相关工具与延伸阅读</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      {meta.relatedLinks.map((lk) => (
+        <a href={lk.href} class="btn btn-secondary" style="padding:8px 14px;font-size:0.86rem;">{lk.label}</a>
+      ))}
+      <a href="/articles/" class="btn btn-ghost" style="padding:8px 14px;font-size:0.86rem;">返回全部深度指南</a>
+    </div>
+  </section>
+</BaseLayout>

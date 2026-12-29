@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { NAV_GROUPS } from '../../lib/navigation';
+import { BRANDS, CLIENTS } from '../../lib/data';
+import { ARTICLES_META } from '../../lib/articles-meta';
+---
+<BaseLayout
+  title="HTML 网站地图 - 加速测 JiasuCe"
+  description="浏览加速测全站 24 个核心专题、实用工具、原创研究、价格筛查、品牌档案与 28 款客户端详情入口。"
+  canonicalPath="/sitemap/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '网站地图', href: '/sitemap/' }]}
+>
+  <section class="card-purple">
+    <h1 style="margin-top:0;">HTML 网站地图</h1>
+    <p class="lead">覆盖加速测全部已上线的公开规范页面，便于快速定位任意专题、工具或客户端档案。</p>
+  </section>
+
+  <section class="grid-3" style="margin-top:18px;">
+    {NAV_GROUPS.map((g) => (
+      <div class="card">
+        <h2 style="margin-top:0;font-size:1.15rem;">{g.title}（{g.items.length}）</h2>
+        <ul style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:5px;">
+          {g.items.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <section class="grid-3" style="margin-top:18px;">
+    <div class="card">
+      <h2 style="margin-top:0;font-size:1.15rem;">实用工具</h2>
+      <ul style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:5px;">
+        <li><a href="/tools/">实用工具中心</a></li>
+        <li><a href="/tools/device-match/">设备智能匹配器</a></li>
+        <li><a href="/tools/compatibility/">客户端兼容性查询</a></li>
+        <li><a href="/tools/device-limit/">多设备限制试算</a></li>
+        <li><a href="/tools/traffic/">流量倍率计算器</a></li>
+        <li><a href="/tools/cost/">套餐价格计算器</a></li>
+        <li><a href="/tools/speed-analysis/">测速结果解读器</a></li>
+        <li><a href="/tools/diagnosis/">网络故障自查工具</a></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0;font-size:1.15rem;">研究、价格与总览</h2>
+      <ul style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:5px;">
+        <li><a href="/research/">原创研究总览</a></li>
+        <li><a href="/research/monthly-eligibility/">套餐月付资格研究</a></li>
+        <li><a href="/research/device-limits/">设备限制调查</a></li>
+        <li><a href="/research/compatibility/">客户端兼容性研究</a></li>
+        <li><a href="/research/conflicts/">套餐双值冲突全量审计</a></li>
+        <li><a href="/research/brands-timeline/">79 家品牌记载年份研究</a></li>
+        <li><a href="/prices/under-20/">20 元以内真实月付</a></li>
+        <li><a href="/prices/budget/">便宜机场筛选</a></li>
+        <li><a href="/prices/monthly/">真实月付机场</a></li>
+        <li><a href="/prices/annual-light/">百元内年付轻量包</a></li>
+        <li><a href="/prices/traffic-packs/">不限时流量包</a></li>
+        <li><a href="/prices/high-data/">大流量机场</a></li>
+        <li><a href="/prices/usd/">美元计价套餐专题</a></li>
+        <li><a href="/prices/gib/">GiB 二进制单位核对</a></li>
+        <li><a href="/offers/">优惠与有效期核对</a></li>
+        <li><a href="/speedtest/peak/">晚高峰测速方法</a></li>
+        <li><a href="/brands/guangsuyun/">光速云品牌档案</a></li>
+        <li><a href="/brands/guangnianti/">光年梯案例（同价双账期）</a></li>
+        <li><a href="/brands/huanqiuti/">环球梯案例（冲突冻结）</a></li>
+        <li><a href="/brands/jc-035/">魔戒档案（非推广按量）</a></li>
+        <li><a href="/brands/jc-060/">JustMySocks 档案（美元计价）</a></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0;font-size:1.15rem;">站点透明与中心页</h2>
+      <ul style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:5px;">
+        <li><a href="/"><strong>加速测首页（设备智能匹配）</strong></a></li>
+        <li><a href="/scenarios/">使用场景总览</a></li>
+        <li><a href="/devices/">设备选择总览</a></li>
+        <li><a href="/guides/">使用教程总览</a></li>
+        <li><a href="/help/">故障排查中心</a></li>
+        <li><a href="/help/status/">运营状态核验</a></li>
+        <li><a href="/knowledge/">技术知识中心</a></li>
+        <li><a href="/methodology/">评测方法</a></li>
+        <li><a href="/about/">关于加速测</a></li>
+        <li><a href="/contact/">联系与纠错</a></li>
+        <li><a href="/privacy/">隐私说明</a></li>
+        <li><a href="/disclosure/">推广披露</a></li>
+        <li><a href="/editorial-policy/">编辑与评测原则</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:18px;">
+    <h2 style="margin-top:0;font-size:1.15rem;">六大平台客户端专题 &amp; 全部 28 款客户端详情档案</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <a href="/clients/windows/" class="badge badge-yellow" style="padding:6px 12px;">Windows 专题</a>
+      <a href="/clients/macos/" class="badge badge-yellow" style="padding:6px 12px;">macOS 专题</a>
+      <a href="/clients/android/" class="badge badge-yellow" style="padding:6px 12px;">Android 专题</a>
+      <a href="/clients/ios/" class="badge badge-yellow" style="padding:6px 12px;">iOS 专题</a>
+      <a href="/clients/linux/" class="badge badge-yellow" style="padding:6px 12px;">Linux 专题</a>
+      <a href="/clients/router/" class="badge badge-yellow" style="padding:6px 12px;">路由器 / OpenWrt 专题</a>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      {CLIENTS.map((c) => (
+        <a href={c.url} class="badge badge-purple" style="padding:6px 12px;">{c.name}</a>
+      ))}
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:18px;">
+    <h2 style="margin-top:0;font-size:1.15rem;">深度决策指南与长尾问题库（{ARTICLES_META.length} 篇）</h2>
+    <ul style="padding-left:18px;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;">
+      <li><a href="/articles/"><strong>深度指南库总览</strong></a></li>
+      {ARTICLES_META.map((a) => (
+        <li><a href={`/articles/${a.slug}/`}>{a.h1}</a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="card" style="margin-top:18px;">
+    <h2 style="margin-top:0;font-size:1.15rem;">全部 79 家授权品牌客观档案与条款核对页</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      {BRANDS.map((b) => (
+        <a href={`/brands/${b.slug}/`} class={`badge ${b.promoGroup ? 'badge-purple' : 'badge-neutral'}`} style="padding:5px 10px;">
+          {b.id} · {b.name}
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

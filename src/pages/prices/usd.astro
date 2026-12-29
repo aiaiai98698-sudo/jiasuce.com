@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/article/FaqList.astro';
+import PriceTableFilter from '../../components/comparison/PriceTableFilter.astro';
+import { BRANDS, PLANS } from '../../lib/data';
+import { hasOneXClaim, computePricePerGb } from '../../lib/brand-peers';
+import { SITE_CONFIG } from '../../lib/site-config';
+
+const brandMap = new Map(BRANDS.map((b) => [b.id, b]));
+const usdPlans = PLANS.filter((p) => p.branches.some((b) => b.currency === 'USD'));
+const usdBrands = [...new Set(usdPlans.map((p) => p.brandId))].map((id) => brandMap.get(id)!).filter(Boolean);
+
+const faqs = [
+  {
+    question: '为什么加速测不把美元计价套餐直接和人民币套餐混在一起排序？',
+    answer: '外汇汇率每日浮动，且外币支付往往涉及信用卡货币转换费、汇率点差或通道手续费。未接入同日可靠汇率前，跨币种直接按裸数字排序会导致严重误导。',
+  },
+  {
+    question: '目前数据库中哪些品牌采用美元计价？',
+    answer: `本版授权数据库（V4.1.1）中采用美元报价分支的品牌共 ${usdBrands.length} 家（${usdBrands.map((b) => `${b.name} ${b.id}`).join('、')}），合计 ${usdPlans.length} 条套餐记录。`,
+  },
+];
+---
+<BaseLayout
+  title="美元计价机场套餐专题（R07异币种隔离） - 加速测"
+  description={`汇总加速测数据库中全部 ${usdPlans.length} 条美元（USD）计价套餐，严格与人民币隔离展示，详解汇率换算与支付通道成本。`}
+  canonicalPath="/prices/usd/"
+  pageType="CollectionPage"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  faqs={faqs}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '机场价格', href: '/prices/' },
+    { name: '美元计价套餐', href: '/prices/usd/' },
+  ]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+      <span class="badge badge-purple">研究专题 R07 · 异币种隔离</span>
+      <span class="badge badge-yellow">{usdBrands.length} 家品牌 / {usdPlans.length} 条美元套餐</span>
+    </div>
+    <h1 style="margin-top:0;">美元计价机场套餐专题（独立币种视图）</h1>
+    <p class="lead">
+      严格遵循“未取得同日可靠汇率不跨币种混排”原则，单独列示全部美元（USD）计价套餐，供拥有外币支付手段或需与人民币方案精确换算对比的读者核对。
+    </p>
+  </section>
+
+  <PriceTableFilter tableId="prices-usd-tbl" totalCount={usdPlans.length} currencySymbol="$" />
+
+  <section class="table-wrap" style="margin-top:14px;">
+    <table id="prices-usd-tbl">
+      <thead>
+        <tr>
+          <th>品牌 / 编号</th>
+          <th>套餐原名</th>
+          <th>美元报价与周期</th>
+          <th>折算月均（USD）</th>
+          <th>流量原文</th>
+          <th>设备规则</th>
+        </tr>
+      </thead>
+      <tbody>
+        {usdPlans.map((p) => {
+          const b = brandMap.get(p.brandId)!;
+          const br = p.branches.find((x) => x.currency === 'USD') ?? p.branches[0];
+          return (
+            <tr
+              data-search={`${b.name} ${p.name} ${p.planId}`.toLowerCase()}
+              data-price={br?.amount ?? ''}
+              data-per-gb={computePricePerGb(br?.cycle === '月' ? br?.amount : br?.equivalentMonthly ?? br?.amount ?? null, p.quotaGb) ?? ''}
+              data-device={b.deviceRule.status}
+              data-mult-one={hasOneXClaim(b, p.quotaRaw) ? '1' : '0'}
+            >
+              <td>
+                <a href={`/brands/${b.slug}/`} style="font-weight:800;">{b.name}</a>
+                <div style="font-size:0.74rem;color:var(--text-muted);">{p.planId}</div>
+              </td>
+              <td>{p.name}</td>
+              <td><strong>${br?.amount ?? '待核'} / {br?.cycle ?? '—'}</strong></td>
+              <td>{br?.equivalentMonthly != null ? `$${br.equivalentMonthly}/月` : '—'}</td>
+              <td>{p.quotaRaw}</td>
+              <td>{b.deviceRule.deviceBindLimit ? `${b.deviceRule.deviceBindLimit}台` : b.deviceRule.unlimitedClaim ? '声称不限' : '未注明'}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </section>
+
+  <article class="prose-body" style="margin-top:18px;">
+    <h2>跨币种比价的四层真实成本核算</h2>
+    <p>把美元标价直接乘以名义中间价汇率，往往会低估你的实际人民币扣款。完整的跨币种比价应当把四项因素一并计入：第一，发卡行或第三方支付通道的实时卖出汇率（通常高于中间价）；第二，可能存在的 1%–2% 货币转换费或支付网关固定手续费；第三，自动续费周期到期时按届时汇率扣款的波动风险；第四，若触发退款，双向汇率折损与不可退手续费。深入算账方法请查阅 <a href="/articles/usd-vs-cny-airport-pricing/">美元计价与人民币机场比价指南</a>。</p>
+  </article>
+
+  <FaqList title="美元计价套餐常见问题" faqs={faqs} />
+</BaseLayout>

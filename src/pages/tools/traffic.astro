@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="流量倍率计算器｜区分实际传输与已计费流量 - 加速测"
+  description="计算不同节点倍率下的真实计费消耗：实际传输 10GB × 2 = 20GB；若输入已计费 20GB，绝不再二次乘以倍率。"
+  canonicalPath="/tools/traffic/"
+  pageType="WebApplication"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '实用工具', href: '/tools/' }, { name: '流量倍率计算器', href: '/tools/traffic/' }]}
+>
+  <section class="card-purple">
+    <h1 style="margin-top:0;">流量倍率计算器</h1>
+    <p class="lead">严格区分「实际使用流量」与「已计费流量」。公式：已计费 = 实际 × 倍率（已计费值禁止二次乘倍率）。</p>
+    <div class="field-grid" style="margin-top:14px;">
+      <div class="field">
+        <label for="tf-mode">输入数值口径</label>
+        <select id="tf-mode">
+          <option value="actual_to_billed">输入的是“实际传输流量”</option>
+          <option value="already_billed">输入的是“后台已计费流量”</option>
+        </select>
+      </div>
+      <div class="field"><label for="tf-amount">流量数值（GB）</label><input id="tf-amount" type="number" min="0" step="0.5" value="10" /></div>
+      <div class="field"><label for="tf-mult">节点倍率（如 1 / 1.5 / 2）</label><input id="tf-mult" type="number" min="0.1" step="0.1" value="2" /></div>
+      <div class="field"><label for="tf-quota">套餐总额度（GB，可选）</label><input id="tf-quota" type="number" min="0" placeholder="如：100" /></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;">
+      <button type="button" id="tf-calc" class="btn btn-primary">计算</button>
+      <button type="button" id="tf-reset" class="btn btn-secondary">重置示例</button>
+    </div>
+  </section>
+  <section id="tf-out" class="card" style="margin-top:18px;" aria-live="polite"></section>
+  <noscript><div class="callout" style="margin-top:16px;">核心公式：已计费流量 = 实际传输 × 倍率；若后台已显示“已计费流量”，不再乘以倍率。</div></noscript>
+
+  <script is:inline>
+    (() => {
+      const out = document.getElementById('tf-out');
+      const r2 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
+      function run() {
+        const mode = document.getElementById('tf-mode').value;
+        const val = Number(document.getElementById('tf-amount').value);
+        const mult = Number(document.getElementById('tf-mult').value);
+        const qStr = document.getElementById('tf-quota').value.trim();
+        if (!Number.isFinite(val) || val < 0 || !Number.isFinite(mult) || mult <= 0) {
+          out.innerHTML = `<div class="callout callout-warn">请输入有效的非负流量和大于 0 的倍率。</div>`;
+          return;
+        }
+        let actual, billed, note;
+        if (mode === 'already_billed') {
+          billed = r2(val);
+          actual = r2(val / mult);
+          note = '当前输入已标记为“已计费流量”，未执行二次乘倍率，反推实际传输量仅供参考。';
+        } else {
+          actual = r2(val);
+          billed = r2(val * mult);
+          note = `按 ${mult} 倍计费，实际传输 ${actual} GB 将扣减 ${billed} GB 套餐额度。`;
+        }
+        let extra = '';
+        if (qStr !== '' && Number(qStr) > 0) {
+          const q = Number(qStr);
+          const rem = r2(q - billed);
+          const pct = r2((billed / q) * 100);
+          extra = `<p style="margin:8px 0 0;">相对 ${q} GB 额度占比 <strong>${pct}%</strong>，剩余 <strong>${rem} GB</strong>${rem < 0 ? '（已超出额度）' : ''}。</p>`;
+        }
+        out.innerHTML = `<div class="grid-2"><div style="padding:14px;background:var(--bg-elevated);border-radius:14px;"><div style="font-size:0.78rem;color:var(--text-muted);">实际传输流量</div><div style="font-size:1.6rem;font-weight:900;color:var(--purple-deep);">${actual} GB</div></div><div style="padding:14px;background:var(--purple-light);border-radius:14px;"><div style="font-size:0.78rem;color:var(--text-muted);">套餐已计费流量</div><div style="font-size:1.6rem;font-weight:900;color:var(--purple-primary);">${billed} GB</div></div></div><p style="margin:12px 0 0;font-size:0.88rem;color:var(--text-secondary);">${note}</p>${extra}`;
+      }
+      document.getElementById('tf-calc').addEventListener('click', run);
+      document.getElementById('tf-reset').addEventListener('click', () => {
+        document.getElementById('tf-mode').value = 'actual_to_billed';
+        document.getElementById('tf-amount').value = '10';
+        document.getElementById('tf-mult').value = '2';
+        document.getElementById('tf-quota').value = '';
+        run();
+      });
+      run();
+    })();
+  </script>
+</BaseLayout>

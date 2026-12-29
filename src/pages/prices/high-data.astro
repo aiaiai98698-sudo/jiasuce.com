@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/article/FaqList.astro';
+import PriceTableFilter from '../../components/comparison/PriceTableFilter.astro';
+import { BRANDS, PLANS } from '../../lib/data';
+import { hasOneXClaim, computePricePerGb } from '../../lib/brand-peers';
+import { SITE_CONFIG } from '../../lib/site-config';
+
+const brandMap = new Map(BRANDS.map((b) => [b.id, b]));
+const items = PLANS.filter(
+  (p) =>
+    !p.isHistory &&
+    !p.isCustom &&
+    !p.hasPriceConflict &&
+    !p.hasQuotaConflict &&
+    p.quotaPeriod === 'monthly' &&
+    p.quotaGb !== null &&
+    p.quotaGb >= 500 &&
+    p.branches.some((b) => b.currency === 'CNY' && b.amount !== null),
+)
+  .map((p) => ({
+    plan: p,
+    brand: brandMap.get(p.brandId)!,
+    br: [...p.branches].filter((b) => b.currency === 'CNY' && b.amount !== null)[0],
+  }))
+  .sort((a, b) => (b.plan.quotaGb ?? 0) - (a.plan.quotaGb ?? 0))
+  .slice(0, 50);
+
+const faqs = [
+  {
+    question: '标称 500GB/月 的大流量套餐，实际能看多少小时 4K 视频？',
+    answer: '按常见 4K 码率 7–15GB/小时粗略估算，1 倍计费节点下 500GB 约合 33–70 小时；若常用线路为 2 倍计费，真实可观看时长将直接减半至 16–35 小时。',
+  },
+  {
+    question: '选购 1TB 级大流量套餐时为什么要注意 GB 和 GiB 单位？',
+    answer: '1 GiB = 1.073741824 GB，1000 GiB 相比 1000 GB 实际多出约 73.74 GB；横向比较 TB 级档位时建议结合 /prices/gib/ 统一单位口径。',
+  },
+];
+---
+<BaseLayout
+  title="大流量机场套餐（≥500GB/月）参考 - 加速测"
+  description="筛选标称月额度 500GB 及以上的人民币周期套餐，提醒注意倍率折算、设备限制与真实首付。"
+  canonicalPath="/prices/high-data/"
+  pageType="CollectionPage"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  faqs={faqs}
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '机场价格', href: '/prices/' }, { name: '大流量机场', href: '/prices/high-data/' }]}
+>
+  <section class="card-purple">
+    <h1 style="margin-top:0;">大流量机场套餐（标称 ≥500GB/月）</h1>
+    <p class="lead">按标称月额度降序展示前 50 条人民币记录。大流量档位请重点核对节点倍率、单位口径（<a href="/prices/gib/">GB vs GiB</a>）与合理使用公平条款。</p>
+  </section>
+  <PriceTableFilter tableId="prices-hd-tbl" totalCount={items.length} />
+  <section class="table-wrap" style="margin-top:14px;">
+    <table id="prices-hd-tbl">
+      <thead><tr><th>编号 / 品牌</th><th>套餐名</th><th>标称月额度</th><th>首付 / 周期</th><th>设备规则</th></tr></thead>
+      <tbody>
+        {items.map(({ plan, brand, br }) => (
+          <tr
+            data-search={`${brand.name} ${plan.name} ${plan.planId}`.toLowerCase()}
+            data-price={br.amount ?? ''}
+            data-per-gb={computePricePerGb(br.cycle === '月' ? br.amount : br.equivalentMonthly ?? br.amount, plan.quotaGb) ?? ''}
+            data-device={brand.deviceRule.status}
+            data-mult-one={hasOneXClaim(brand, plan.quotaRaw) ? '1' : '0'}
+          >
+            <td><a href={`/brands/${brand.slug}/`} style="font-weight:800;">{brand.name}</a><div style="font-size:0.75rem;color:var(--text-muted);">{plan.planId}</div></td>
+            <td>{plan.name}</td>
+            <td><strong>{plan.quotaGb} GB/月</strong></td>
+            <td>¥{br.amount} / {br.cycle}</td>
+            <td>{brand.deviceRule.deviceBindLimit ? `${brand.deviceRule.deviceBindLimit}台` : brand.deviceRule.unlimitedClaim ? '声称不限（待实测）' : '未注明'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+  <article class="prose-body" style="margin-top:18px;">
+    <h2>重度观影与家庭多设备选购大流量套餐的三项必核</h2>
+    <p>很多用户冲着「每月 1000GB」甚至「5000GB」下单，却忽视了三项决定真实体验的隐藏前提：第一是<strong>节点计费倍率</strong>——如果 4K 观影或低丢包专线节点标着 2 倍或 3 倍扣流，名义 1000GB 的真实物理传输上限会立刻缩水到 333–500GB，务必先用 <a href="/tools/traffic/">流量倍率计算器</a> 换算；第二是<strong>设备与并发限制</strong>——全家多台电视、平板和电脑同时消耗大流量时，单节点并发数与家庭上行带宽极易触顶，建议提前阅读 <a href="/devices/multiple/">多设备机场 S++ 指南</a>；第三是<strong>合理使用审计</strong>——哪怕标称数 TB，几乎所有服务商都禁止公开转售、挂机跑 PT/BT 下载或持续占满端口。</p>
+  </article>
+  <FaqList title="大流量机场常见问题" faqs={faqs} />
+</BaseLayout>

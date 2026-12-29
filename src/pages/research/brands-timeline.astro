@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/article/FaqList.astro';
+import { BRANDS } from '../../lib/data';
+import { SITE_CONFIG } from '../../lib/site-config';
+import { Content as DeepTimeline } from '../../content/topics-deep/research-brands-timeline.md';
+
+const yearCounts = new Map<string, number>();
+for (const b of BRANDS) {
+  const key = b.foundingYearConflict ? '年份冲突' : b.foundingYear ? String(b.foundingYear) : '未注明';
+  yearCounts.set(key, (yearCounts.get(key) ?? 0) + 1);
+}
+const sortedKeys = [...yearCounts.keys()].sort((a, b) => {
+  const na = Number(a), nb = Number(b);
+  if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+  if (Number.isFinite(na)) return -1;
+  if (Number.isFinite(nb)) return 1;
+  return a.localeCompare(b);
+});
+const maxCnt = Math.max(...yearCounts.values());
+const oldBrands = BRANDS.filter((b) => b.foundingYear !== null && b.foundingYear <= 2021).sort((a, b) => (a.foundingYear ?? 9999) - (b.foundingYear ?? 9999));
+
+const faqs = [
+  {
+    question: '资料里记载“2018年开业”是不是代表该机场连续 8 年从未中断运营？',
+    answer: '不是。资料记载年份仅来自公开或项目方汇总记录，不构成工商核验、主体连续性或从未中断运营的担保证明。',
+  },
+  {
+    question: '为什么 JC-014 标记为“年份冲突”、JC-034 标记为“仅历史留档”？',
+    answer: 'JC-014 在原始汇总中同时出现 2022 与 2023 两个开业年份且未澄清，因此不归入单一整数年份；JC-034 全部 18 条套餐在数据库第 10 区被明确标记为历史记录，不代表当前可购。',
+  },
+];
+---
+<BaseLayout
+  title="79家机场品牌记载年份分布与老牌核验研究 - 加速测"
+  description="统计 79 家授权品牌资料记载年份分布，列出 2021 年及更早记载样本，明确区分历史记载、年份冲突（JC-014）与历史存档（JC-034）。"
+  canonicalPath="/research/brands-timeline/"
+  pageType="Article"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  faqs={faqs}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '原创研究', href: '/research/' },
+    { name: '品牌记载年份研究', href: '/research/brands-timeline/' },
+  ]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+      <span class="badge badge-purple">原创统计 · 79 家品牌</span>
+      <span class="badge badge-yellow">2021 年及更早记载 {oldBrands.length} 家</span>
+    </div>
+    <h1 style="margin-top:0;">79 家机场品牌记载年份分布与“老牌”核验边界</h1>
+    <p class="lead">
+      很多用户搜索「老牌机场」希望降低跑路风险，但仅凭宣传页上的“成立于 XXXX 年”远远不够。本页完整公开 79 家品牌资料年份分布与冲突/历史例外项。
+    </p>
+  </section>
+
+  <section class="card" style="margin-top:18px;">
+    <h2 style="margin-top:0;">79 家品牌记载年份分布图</h2>
+    <div style="overflow-x:auto;">
+      <svg width="680" height={sortedKeys.length * 36 + 24} viewBox={`0 0 680 ${sortedKeys.length * 36 + 24}`} role="img" aria-label="79家机场品牌记载年份分布柱状图" style="max-width:100%;height:auto;">
+        {sortedKeys.map((k, i) => {
+          const cnt = yearCounts.get(k) ?? 0;
+          const y = 14 + i * 36;
+          const w = Math.max(8, Math.round((cnt / maxCnt) * 420));
+          const fill = k === '年份冲突' ? '#B42318' : k === '未注明' ? '#9B6BE8' : '#7938DB';
+          return (
+            <g>
+              <text x="8" y={y + 18} font-size="13" fill="#292239" font-weight="700">{k}</text>
+              <rect x="110" y={y} width="420" height="24" rx="8" fill="#F5EFFF" />
+              <rect x="110" y={y} width={w} height="24" rx="8" fill={fill} />
+              <text x={120 + w} y={y + 18} font-size="13" fill="#48158F" font-weight="800">{cnt} 家</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:18px;">
+    <h2 style="margin-top:0;">资料记载 2021 年及更早的品牌清单（{oldBrands.length} 家）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>编号</th><th>品牌</th><th>记载年份</th><th>资料性质</th><th>套餐数</th><th>档案页</th></tr></thead>
+        <tbody>
+          {oldBrands.map((b) => (
+            <tr>
+              <td style="font-family:var(--font-mono);font-size:0.8rem;">{b.id}</td>
+              <td><strong>{b.name}</strong></td>
+              <td>{b.foundingYear} 年</td>
+              <td>{b.promoGroup ? '推广资料组' : '非推广档案'}</td>
+              <td>{b.planCount}</td>
+              <td><a href={`/brands/${b.slug}/`} class="badge badge-purple">查看档案 →</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;font-size:0.86rem;color:var(--text-secondary);">
+      延伸阅读：<a href="/articles/old-airport-brand-verification-guide/">怎么辨别真假“老牌机场”？开业年份冲突与在售核对法</a>。
+    </p>
+  </section>
+
+  <article class="prose-body" style="margin-top:18px;">
+    <DeepTimeline />
+  </article>
+
+  <FaqList title="品牌年份与老牌核验常见问题" faqs={faqs} />
+</BaseLayout>

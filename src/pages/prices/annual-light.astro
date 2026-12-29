@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/article/FaqList.astro';
+import PriceTableFilter from '../../components/comparison/PriceTableFilter.astro';
+import { BRANDS, PLANS } from '../../lib/data';
+import { hasOneXClaim, computePricePerGb } from '../../lib/brand-peers';
+import { SITE_CONFIG } from '../../lib/site-config';
+
+const brandMap = new Map(BRANDS.map((b) => [b.id, b]));
+const items = PLANS.filter(
+  (p) =>
+    !p.isHistory &&
+    !p.isCustom &&
+    !p.hasPriceConflict &&
+    !p.hasQuotaConflict &&
+    p.branches.some((b) => b.currency === 'CNY' && b.cycle === '年' && b.amount !== null && b.amount <= 120),
+)
+  .map((p) => {
+    const br = p.branches.find((b) => b.currency === 'CNY' && b.cycle === '年' && b.amount !== null && b.amount <= 120)!;
+    const hasSamePlanMonthly = p.branches.some((b) => b.cycle === '月');
+    return { plan: p, brand: brandMap.get(p.brandId)!, br, hasSamePlanMonthly };
+  })
+  .sort((a, b) => (a.br.amount ?? 1e9) - (b.br.amount ?? 1e9));
+
+const faqs = [
+  {
+    question: '百元内年付轻量包能不能先付一个月试试？',
+    answer: '绝大多数不能。如下表“同套餐月付”列所示，大部分年付轻量档并不提供同套餐月付分支，必须一次性支付全年首付。',
+  },
+  {
+    question: '年付轻量包写着 50GB/月，是买完立刻给 600GB 吗？',
+    answer: '不是。周期刷新型年付包通常按自然月 1 号或购买日起每 30 天发放当月额度，当月未用完清零不结转；极少数未写明刷新机制的条目（如 JC-013）严禁自行乘以 12 推算年总量。',
+  },
+];
+---
+<BaseLayout
+  title="百元内年付轻量机场套餐拆解｜首付、折算月均与刷新规则 - 加速测"
+  description={`汇总 ${items.length} 条人民币年付总额 ≤120 元的轻量套餐，逐条标注真实首付、折算月均、同套餐是否支持月付与刷新口径。`}
+  canonicalPath="/prices/annual-light/"
+  pageType="CollectionPage"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  faqs={faqs}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '机场价格', href: '/prices/' },
+    { name: '百元内年付轻量包', href: '/prices/annual-light/' },
+  ]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+      <span class="badge badge-warn">首付锁年 · 折算月均仅供参考</span>
+      <span class="badge badge-purple">共 {items.length} 条记录（≤¥120/年）</span>
+    </div>
+    <h1 style="margin-top:0;">百元内年付轻量机场拆解（首付、月均与刷新核对）</h1>
+    <p class="lead">
+      集中对照年付首付 ≤120 元的入门轻量档位，明确区分「真实首付」与「折算月均」，并逐行标出同套餐是否支持单月购买。
+    </p>
+  </section>
+
+  <PriceTableFilter tableId="prices-ann-tbl" totalCount={items.length} />
+
+  <section class="table-wrap" style="margin-top:14px;">
+    <table id="prices-ann-tbl">
+      <thead>
+        <tr>
+          <th>品牌 / 编号</th>
+          <th>套餐原名</th>
+          <th>真实首付（年付）</th>
+          <th>折算月均</th>
+          <th>同套餐支持月付？</th>
+          <th>流量与刷新原文</th>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map(({ plan, brand, br, hasSamePlanMonthly }) => (
+          <tr
+            data-search={`${brand.name} ${plan.name} ${plan.planId}`.toLowerCase()}
+            data-price={br.amount ?? ''}
+            data-per-gb={computePricePerGb(br.equivalentMonthly, plan.quotaGb) ?? ''}
+            data-device={brand.deviceRule.status}
+            data-mult-one={hasOneXClaim(brand, plan.quotaRaw) ? '1' : '0'}
+          >
+            <td>
+              <a href={`/brands/${brand.slug}/`} style="font-weight:800;">{brand.name}</a>
+              <div style="font-size:0.74rem;color:var(--text-muted);">{plan.planId}</div>
+            </td>
+            <td>{plan.name}</td>
+            <td><strong>¥{br.amount}/年</strong></td>
+            <td>¥{br.equivalentMonthly}/月</td>
+            <td>
+              {hasSamePlanMonthly ? (
+                <span class="badge badge-ok">同套餐有月付</span>
+              ) : (
+                <span class="badge badge-warn">未见同套餐月付</span>
+              )}
+            </td>
+            <td>{plan.quotaRaw}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <article class="prose-body" style="margin-top:18px;">
+    <h2>为什么百元内年付轻量包最容易产生认知错位？</h2>
+    <p>根据加速测 <a href="/research/monthly-eligibility/">套餐月付资格研究</a> 复算结果，在全库 130 个含年付记录的套餐里，有 <strong>72 个（55.38%）</strong>未发现同套餐月付分支，其中 <strong>64 个（88.89%）</strong>所属品牌的其他高价档位其实支持月付。百元内年付轻量档正是这种结构的集中区：折算月均往往落在 6 至 10 元区间，极具视觉吸引力，但结账时必须一次性锁定一整年。</p>
+    <p>典型同价对照案例如 <a href="/brands/guangnianti/">光年梯（JC-012）</a> 均标价 89 元的两档套餐（200GB 不限时总量 vs 50GB/月年付刷新），以及 <a href="/brands/guangsuyun/">光速云（JC-001）</a> 99 元/年轻量B版（69GB/月）与 <a href="/brands/breezenet/">微风网络（JC-004）</a> 99 元/年清风版（60GB/月）。挑选这类年付档前，务必确认两点：第一，你确实会连续 8 个月以上持续使用（否则不如选 <a href="/prices/traffic-packs/">不限时总量包</a>）；第二，该档位是否明确被排除在优惠码之外，且你已接受一次性首付无法中途按月退款的边界。</p>
+  </article>
+
+  <FaqList title="年付轻量包常见问题" faqs={faqs} />
+</BaseLayout>

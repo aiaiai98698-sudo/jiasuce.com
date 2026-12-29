@@ -1,0 +1,33 @@
+---
+import PlatformClientsPage from '../../components/article/PlatformClientsPage.astro';
+import { Content as DeepContent } from '../../content/topics-deep/platform-linux.md';
+---
+<PlatformClientsPage
+  platformKey="linux"
+  title="Linux 机场代理客户端大全｜Mihomo、sing-box、dae、Clash Verge Rev - 加速测"
+  h1="Linux 代理客户端与内核指南：桌面图形端与无头终端方案"
+  description="覆盖 Ubuntu、Debian、Arch 等 Linux 桌面与服务器环境的代理软件与核心（Clash Verge Rev、FlClash、v2rayN、mihomo、sing-box、dae、v2rayA）。"
+  lead="Linux 环境兼具图形桌面与纯命令行终端两类需求。先分清你需要的是轻量 GUI、systemd 后台核心，还是基于 eBPF 的透明分流，再选工具。"
+  summaryBox="Linux 图形桌面优先核对 Clash Verge Rev、FlClash 或 v2rayA；服务器与开发工作站直接核对原生 mihomo 或 sing-box 配合 systemd 托管；高阶透明代理可研究 dae（需内核支持 eBPF）。"
+  sections={[
+    {
+      id: 'linux-gui-cli',
+      heading: 'Linux 桌面端与无头终端的选型边界',
+      paragraphs: [
+        '在 Ubuntu、Fedora 或 Arch 桌面环境下，Clash Verge Rev、FlClash 与 v2rayA 提供了完整的图形管理体验，免去手写复杂 YAML/JSON 的门槛；而在远程工作站、开发容器或树莓派等无桌面环境中，直接通过官方二进制运行 <code>mihomo</code> 或 <code>sing-box</code> 并交由 <code>systemd</code> 管理开机自启与日志轮转，资源占用最低且最易自动化审计。',
+      ],
+    },
+    {
+      id: 'linux-env',
+      heading: '终端环境变量与 DNS 冲突核对',
+      paragraphs: [
+        'Linux 命令行工具（如 git、curl、pip、npm、docker）往往不读取桌面图形环境的系统代理设置。在非 TUN 模式下，可通过局部导出 <code>http_proxy</code>、<code>https_proxy</code> 与 <code>all_proxy</code> 精准控制当前会话，任务结束随时 <code>unset</code> 回退；若启用 TUN 或透明代理，须重点核对 <code>systemd-resolved</code> 与本地 DNS 端口占用。',
+      ],
+    },
+  ]}
+  faqs={[
+    { question: 'Linux 终端里配置了代理为什么 git 或 curl 还是直连？', answer: '因为命令行工具默认不读取桌面 GUI 的系统代理设置。需要手动为终端会话设置 http_proxy / https_proxy 环境变量，或在确认无冲突后按需启用 TUN 模式。' },
+  ]}
+>
+  <DeepContent slot="deep" />
+</PlatformClientsPage>

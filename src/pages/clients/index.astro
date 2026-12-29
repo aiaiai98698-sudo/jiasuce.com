@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CLIENTS, formatPlatformZh, maintenanceLabelZh } from '../../lib/data';
+import { SITE_CONFIG } from '../../lib/site-config';
+---
+<BaseLayout
+  title="机场代理客户端大全（28款软件与内核矩阵） - 加速测"
+  description="覆盖 Windows、macOS、Android、iOS、Linux 与 OpenWrt 路由器的 28 款代理客户端与内核档案，区分外壳、内核、订阅格式与维护状态。"
+  canonicalPath="/clients/"
+  pageType="CollectionPage"
+  modifiedAt={SITE_CONFIG.dataUpdatedAt}
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '客户端大全', href: '/clients/' }]}
+>
+  <section class="card-purple">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <span class="badge badge-purple">客户端大全 · 28 款实体档案</span>
+      <span class="badge badge-neutral">区分外壳 / 内核 / 格式</span>
+    </div>
+    <h1 style="margin-top:0;">机场代理客户端大全</h1>
+    <p class="lead">
+      不擅自分发第三方软件安装包。以下 28 款客户端与内核档案均源自知识库 V4.1，按平台、内核与维护状态分类，点击进入对应详情核对常见问题与迁移说明。
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;" aria-label="六大平台专题入口">
+      <span style="font-size:0.84rem;color:var(--text-muted);align-self:center;">按平台专题直达：</span>
+      <a href="/clients/windows/" class="badge badge-purple" style="padding:6px 12px;">Windows 客户端</a>
+      <a href="/clients/macos/" class="badge badge-purple" style="padding:6px 12px;">macOS 客户端</a>
+      <a href="/clients/android/" class="badge badge-purple" style="padding:6px 12px;">Android 客户端</a>
+      <a href="/clients/ios/" class="badge badge-purple" style="padding:6px 12px;">iOS 客户端</a>
+      <a href="/clients/linux/" class="badge badge-purple" style="padding:6px 12px;">Linux 客户端</a>
+      <a href="/clients/router/" class="badge badge-purple" style="padding:6px 12px;">路由器 / OpenWrt</a>
+    </div>
+    <div class="field-grid" style="margin-top:14px;">
+      <div class="field">
+        <label for="cl-search">搜索客户端 / 内核 / 格式</label>
+        <input id="cl-search" type="search" placeholder="如：Clash、Mihomo、sing-box、Shadowrocket…" />
+      </div>
+      <div class="field">
+        <label for="cl-platform">按操作系统筛选</label>
+        <select id="cl-platform">
+          <option value="all">全部平台</option>
+          <option value="windows">Windows</option>
+          <option value="macos">macOS</option>
+          <option value="android">Android</option>
+          <option value="ios">iOS</option>
+          <option value="linux">Linux</option>
+          <option value="router">路由器 / OpenWrt</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cl-status">维护状态</label>
+        <select id="cl-status">
+          <option value="all">全部状态</option>
+          <option value="maintained">活跃维护</option>
+          <option value="verify_required">需核验仓库状态</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid-3" id="cl-grid" style="margin-top:18px;">
+    {CLIENTS.map((c) => (
+      <a
+        href={c.url}
+        class="card client-card"
+        data-search={`${c.name} ${c.slug} ${c.cores.join(' ')} ${c.formats.join(' ')}`.toLowerCase()}
+        data-platforms={c.platforms.join(',')}
+        data-status={c.maintenanceStatus}
+        style="display:flex;flex-direction:column;gap:8px;color:var(--text-main);"
+      >
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong style="font-size:1.05rem;color:var(--purple-deep);">{c.name}</strong>
+          <span class={`badge ${c.maintenanceStatus === 'maintained' ? 'badge-ok' : 'badge-warn'}`}>
+            {maintenanceLabelZh(c.maintenanceStatus)}
+          </span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;">
+          {c.platforms.map((p) => (
+            <span class="badge badge-purple" style="font-size:0.7rem;">{formatPlatformZh(p)}</span>
+          ))}
+        </div>
+        <div style="font-size:0.82rem;color:var(--text-secondary);">
+          <strong>内核：</strong>{c.cores.join(' / ')}
+        </div>
+        <div style="font-size:0.82rem;color:var(--text-muted);flex:1;">
+          {c.primaryQuestion}
+        </div>
+        <span style="font-size:0.82rem;font-weight:800;color:var(--purple-primary);">查看兼容与排查 →</span>
+      </a>
+    ))}
+  </section>
+
+  <p id="cl-empty" style="display:none;margin-top:18px;text-align:center;color:var(--text-muted);">未找到符合条件的客户端，请清空筛选条件重试。</p>
+
+  <script is:inline>
+    (() => {
+      const q = document.getElementById('cl-search');
+      const p = document.getElementById('cl-platform');
+      const s = document.getElementById('cl-status');
+      const cards = Array.from(document.querySelectorAll('.client-card'));
+      const empty = document.getElementById('cl-empty');
+      function apply() {
+        const kw = (q.value || '').trim().toLowerCase();
+        const pv = p.value;
+        const sv = s.value;
+        let shown = 0;
+        for (const c of cards) {
+          const okK = !kw || (c.dataset.search || '').includes(kw);
+          const okP = pv === 'all' || (c.dataset.platforms || '').split(',').includes(pv);
+          const okS = sv === 'all' || c.dataset.status === sv;
+          const v = okK && okP && okS;
+          c.style.display = v ? 'flex' : 'none';
+          if (v) shown++;
+        }
+        empty.style.display = shown === 0 ? 'block' : 'none';
+      }
+      [q, p, s].forEach((el) => el && el.addEventListener('input', apply));
+      [p, s].forEach((el) => el && el.addEventListener('change', apply));
+    })();
+  </script>
+</BaseLayout>
